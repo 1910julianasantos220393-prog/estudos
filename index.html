@@ -2,10 +2,180 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estudos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador 21 - 120 Jogos</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#eee;margin:0;padding:14px}
+h1{font-size:22px} h2{font-size:17px;margin-top:22px;color:#7CFC9A}
+textarea,input{width:100%;box-sizing:border-box;background:#222;color:#eee;border:1px solid #444;border-radius:8px;padding:10px;font-size:15px}
+button{background:#1db954;color:#fff;border:0;border-radius:8px;padding:13px 16px;font-size:16px;font-weight:bold;margin:8px 4px 8px 0}
+button.sec{background:#333}
+.jogo{background:#1c1c1c;border-radius:8px;padding:8px;margin:6px 0;font-size:14px;line-height:1.7}
+.b{display:inline-block;background:#2e7d32;border-radius:50%;width:27px;height:27px;line-height:27px;text-align:center;margin:1px;font-weight:bold}
+.forte{background:#f9a825;color:#111}
+.resumo{background:#1c2b1c;border-radius:8px;padding:12px;line-height:1.6}
+</style>
 </head>
 <body>
-<h1>Funcionou</h1>
+<h1>Gerador 21 dezenas - 120 jogos</h1>
+<p>30 inicio + 30 final concentrados, 60 meio espalhados. Custo R$ 120, precisa de 3 acertos de 15 pra lucrar.</p>
+<p><b>Concursos anteriores</b> (um por linha, o mais recente primeiro). Pode colar do seu outro app:</p>
+<textarea id="hist" rows="6" placeholder="01 02 03 05 06 08 09 11 12 14 15 17 19 21 25"></textarea>
+<button onclick="gerar()">GERAR 120 JOGOS</button>
+<button class="sec" onclick="testarPassado()">TESTAR NO PASSADO</button>
+<div id="saida"></div>
+<h2>Conferir resultado</h2>
+<input id="resultado" placeholder="Cole as 15 dezenas sorteadas">
+<button onclick="conferir()">CONFERIR</button>
+<div id="conf"></div>
+<script>
+var TODOS=[];for(var i=1;i<=25;i++)TODOS.push(i);
+var blocosGerados=[];
+function lerHist(){
+ return document.getElementById('hist').value.split('\n').map(function(l){
+  return (l.match(/\d+/g)||[]).map(Number).filter(function(n){return n>=1&&n<=25});
+ }).filter(function(l){return l.length>=15}).map(function(l){return l.slice(0,15)});
+}
+function notas(hist){
+ var nota={};
+ TODOS.forEach(function(n){
+  var f30=0,f5=0,atraso=99;
+  hist.slice(0,30).forEach(function(c,i){if(c.indexOf(n)>=0){f30++;if(i<5)f5++;if(atraso===99)atraso=i}});
+  nota[n]=hist.length? (f30/Math.min(30,hist.length))*60+(f5/Math.min(5,hist.length))*25+(atraso===0?15:atraso===1?8:atraso>4?-10:0) : 50;
+ });
+ return nota;
+}
+function base17(nota,regiao){
+ var ordenado=TODOS.slice().sort(function(a,b){
+  var ba=regiao==='inicio'?(a<=9?18:a>=17?-12:0):(a>=17?18:a<=9?-12:0);
+  var bb=regiao==='inicio'?(b<=9?18:b>=17?-12:0):(b>=17?18:b<=9?-12:0);
+  return (nota[b]+bb)-(nota[a]+ba);
+ });
+ return {fortes:ordenado.slice(0,17).sort(function(a,b){return a-b}),
+         fracas:ordenado.slice(17).sort(function(a,b){return a-b})};
+}
+function combos4(lista){
+ var r=[];
+ for(var a=0;a<8;a++)for(var b=a+1;b<8;b++)for(var c=b+1;c<8;c++)for(var d=c+1;d<8;d++)
+  r.push([lista[a],lista[b],lista[c],lista[d]]);
+ return r;
+}
+function blocoConcentrado(nota,regiao){
+ var base=base17(nota,regiao);
+ var combos=combos4(base.fracas).map(function(c){
+  return {c:c,p:c.reduce(function(s,n){return s+nota[n]},0)+Math.random()*25};
+ }).sort(function(x,y){return y.p-x.p});
+ var uso={},escolhidos=[];
+ while(escolhidos.length<30){
+  var melhor=null,menor=1e9;
+  combos.forEach(function(o){
+   if(o.usado)return;
+   var custo=o.c.reduce(function(s,n){return s+(uso[n]||0)},0)-o.p/40;
+   if(custo<menor){menor=custo;melhor=o}
+  });
+  melhor.usado=true;escolhidos.push(melhor.c);
+  melhor.c.forEach(function(n){uso[n]=(uso[n]||0)+1});
+ }
+ return {nome:regiao==='inicio'?'INICIO concentrado':'FINAL concentrado',
+  fortes:base.fortes,fracas:base.fracas,
+  jogos:escolhidos.map(function(c){return base.fortes.concat(c).sort(function(a,b){return a-b})})};
+}
+function blocoEspalhado(nota,regiao,jaTem){
+ var jogos=[],exclusoes=jaTem.slice();
+ function pesoFalha(n){
+  var bias=regiao==='meio-inicio'?(n<=13?10:-6):(n>=13?10:-6);
+  return Math.max(2,110-nota[n]+bias);
+ }
+ for(var j=0;j<30;j++){
+  var melhor=null,melhorNota=-1;
+  for(var t=0;t<600;t++){
+   var pool=TODOS.slice(),excl=[];
+   while(excl.length<4){
+    var soma=pool.reduce(function(s,n){return s+pesoFalha(n)},0),r=Math.random()*soma,acc=0;
+    for(var k=0;k<pool.length;k++){acc+=pesoFalha(pool[k]);if(r<=acc){excl.push(pool.splice(k,1)[0]);break}}
+   }
+   var dist=99;
+   exclusoes.forEach(function(e){
+    var comum=excl.filter(function(n){return e.indexOf(n)>=0}).length;
+    if(4-comum<dist)dist=4-comum;
+   });
+   var valor=dist*30+excl.reduce(function(s,n){return s+pesoFalha(n)},0)/10+Math.random()*8;
+   if(valor>melhorNota){melhorNota=valor;melhor=excl}
+  }
+  exclusoes.push(melhor);
+  jogos.push(TODOS.filter(function(n){return melhor.indexOf(n)<0}));
+ }
+ return {nome:regiao==='meio-inicio'?'MEIO-INICIO espalhado':'MEIO-FINAL espalhado',
+  fortes:[],fracas:[],jogos:jogos,exclusoes:exclusoes.slice(-30)};
+}
+function montar(hist){
+ var nota=notas(hist);
+ var b1=blocoConcentrado(nota,'inicio');
+ var b2=blocoConcentrado(nota,'final');
+ var b3=blocoEspalhado(nota,'meio-inicio',[]);
+ var b4=blocoEspalhado(nota,'meio-final',b3.exclusoes);
+ return [b1,b2,b3,b4];
+}
+function bolas(jogo,fortes){
+ return jogo.map(function(n){
+  return '<span class="b'+(fortes.indexOf(n)>=0?' forte':'')+'">'+(n<10?'0':'')+n+'</span>';
+ }).join('');
+}
+function gerar(){
+ var hist=lerHist();
+ blocosGerados=montar(hist);
+ var html='<div class="resumo"><b>120 jogos gerados.</b> '+(hist.length?('Base: '+hist.length+' concursos.'):'Sem historico colado: bases so pelo desenho inicio/final/meio.')+' Bolas amarelas = 17 fortes da base.</div>';
+ blocosGerados.forEach(function(b){
+  html+='<h2>'+b.nome+' (30)</h2>';
+  if(b.fortes.length)html+='<p>Fortes: '+b.fortes.join(' ')+'<br>Fracas desdobradas: '+b.fracas.join(' ')+'</p>';
+  b.jogos.forEach(function(j,i){html+='<div class="jogo"><b>'+(i+1)+'.</b> '+bolas(j,b.fortes)+'</div>'});
+ });
+ html+='<button onclick="copiar()">COPIAR OS 120 JOGOS</button>';
+ document.getElementById('saida').innerHTML=html;
+}
+function copiar(){
+ var txt=blocosGerados.map(function(b){
+  return b.jogos.map(function(j){return j.map(function(n){return (n<10?'0':'')+n}).join(' ')}).join('\n');
+ }).join('\n');
+ navigator.clipboard.writeText(txt).then(function(){alert('120 jogos copiados')});
+}
+function conferir(){
+ var res=(document.getElementById('resultado').value.match(/\d+/g)||[]).map(Number);
+ if(res.length<15){alert('Cole as 15 dezenas do resultado');return}
+ if(!blocosGerados.length){alert('Gera os jogos primeiro');return}
+ var total15=0,html='';
+ blocosGerados.forEach(function(b){
+  var q15=0,melhor=0;
+  b.jogos.forEach(function(j){
+   var pts=j.filter(function(n){return res.indexOf(n)>=0}).length;
+   if(pts===15)q15++; if(pts>melhor)melhor=pts;
+  });
+  total15+=q15;
+  html+='<p><b>'+b.nome+':</b> '+q15+' jogos de 15, melhor pontuacao '+melhor+'</p>';
+ });
+ var premio=total15*51;
+ html='<div class="resumo">'+html+'<p><b>Total: '+total15+' acertos de 15 = R$ '+premio+'</b> (gastou R$ 120, '+(premio>=120?'lucro de R$ '+(premio-120):'prejuizo de R$ '+(120-premio))+')</p></div>';
+ document.getElementById('conf').innerHTML=html;
+}
+function testarPassado(){
+ var hist=lerHist();
+ if(hist.length<15){alert('Cola pelo menos 15 concursos pra testar no passado');return}
+ var cronologico=hist.slice().reverse(),linhas=[],totalPremio=0,concursos=0,com15=0,lucro=0;
+ for(var i=10;i<cronologico.length;i++){
+  var anteriores=cronologico.slice(0,i).reverse();
+  var blocos=montar(anteriores),res=cronologico[i],q15=0;
+  blocos.forEach(function(b){b.jogos.forEach(function(j){
+   if(j.filter(function(n){return res.indexOf(n)>=0}).length===15)q15++;
+  })});
+  concursos++;totalPremio+=q15*51;if(q15>0)com15++;if(q15>=3)lucro++;
+  linhas.push('Concurso '+(i+1)+' da lista: '+q15+' acertos de 15');
+ }
+ var gasto=concursos*120;
+ document.getElementById('saida').innerHTML='<div class="resumo"><b>Teste no passado: '+concursos+' concursos</b><br>'+
+ 'Pegou pelo menos um 15 em '+com15+' de '+concursos+'<br>'+
+ 'Lucrou (3 ou mais) em '+lucro+' de '+concursos+'<br>'+
+ 'Gastaria R$ '+gasto+', receberia R$ '+totalPremio+'<br><br>'+linhas.join('<br>')+'</div>';
+}
+</script>
 </body>
 </html>
