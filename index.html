@@ -12,6 +12,8 @@ button{background:#1db954;color:#fff;border:0;border-radius:8px;padding:13px 16p
 button.sec{background:#333}
 button.dez{background:#333;padding:11px 0;width:11%;font-size:15px}
 button.dez.sel{background:#f9a825;color:#111}
+button.est{background:#333;padding:12px 0;width:32%;font-size:13px}
+button.est.sel{background:#f9a825;color:#111}
 .jogo{background:#1c1c1c;border-radius:8px;padding:8px;margin:6px 0;font-size:14px;line-height:1.7}
 .b{display:inline-block;background:#2e7d32;border-radius:50%;width:27px;height:27px;line-height:27px;text-align:center;margin:1px;font-weight:bold}
 .forte{background:#f9a825;color:#111}
@@ -25,6 +27,13 @@ label{display:block;margin:14px 0 6px;font-weight:bold}
 <textarea id="hist" rows="4" placeholder="Concursos anteriores, um por linha, mais recente primeiro"></textarea>
 <button class="sec" onclick="buscar()">BUSCAR CONCURSOS</button>
 
+<label>Estrategia</label>
+<div>
+<button class="est" id="est-conc" onclick="escolherEst('conc')">MELHORES OPCOES</button>
+<button class="est" id="est-esp" onclick="escolherEst('esp')">DIFERENCIADO</button>
+<button class="est sel" id="est-misto" onclick="escolherEst('misto')">60 + 60</button>
+</div>
+
 <label>Dezenas por jogo</label>
 <div id="dezenas"></div>
 
@@ -36,7 +45,7 @@ label{display:block;margin:14px 0 6px;font-weight:bold}
 
 <script>
 var TODOS=[];for(var i=1;i<=25;i++)TODOS.push(i);
-var blocosGerados=[],K=21,QTD=120;
+var blocosGerados=[],K=21,QTD=120,ESTRATEGIA='misto';
 var PREMIO={15:120000,16:50000,17:9350,18:1850,19:555,20:161,21:51,22:15,23:5};
 
 function fmt(n){return (n<10?'0':'')+n}
@@ -51,6 +60,12 @@ function escolherDez(k){
  K=k;
  for(var i=15;i<=23;i++)
   document.getElementById('dez'+i).className='dez'+(i===k?' sel':'');
+}
+function escolherEst(e){
+ ESTRATEGIA=e;
+ ['misto','conc','esp'].forEach(function(x){
+  document.getElementById('est-'+x).className='est'+(x===e?' sel':'');
+ });
 }
 
 async function buscar(){
@@ -121,7 +136,7 @@ function blocoConcentrado(nota,regiao,qtd){
   melhor.usado=true;escolhidos.push(melhor.c);
   melhor.c.forEach(function(n){uso[n]=(uso[n]||0)+1});
  }
- return {nome:regiao==='inicio'?'INICIO concentrado':'FINAL concentrado',
+ return {nome:'MELHORES OPCOES '+(regiao==='inicio'?'(inicio)':'(final)'),
   fortes:bs.fortes,fracas:bs.fracas,
   jogos:escolhidos.map(function(c){return bs.fortes.concat(c).sort(function(a,b){return a-b})})};
 }
@@ -150,18 +165,29 @@ function blocoEspalhado(nota,regiao,qtd,jaTem){
   exclusoes.push(melhor);
   jogos.push(TODOS.filter(function(n){return melhor.indexOf(n)<0}));
  }
- return {nome:regiao==='meio-inicio'?'MEIO-INICIO espalhado':'MEIO-FINAL espalhado',
+ return {nome:'DIFERENCIADO '+(regiao==='meio-inicio'?'(inicio)':'(final)'),
   fortes:[],fracas:[],jogos:jogos,exclusoes:exclusoes.slice(-qtd)};
 }
 function montar(hist){
- var nota=notas(hist);
- var q=[0,0,0,0];
- for(var i=0;i<QTD;i++)q[i%4]++;
- var b1=blocoConcentrado(nota,'inicio',q[0]);
- var b2=blocoConcentrado(nota,'final',q[1]);
- var b3=blocoEspalhado(nota,'meio-inicio',q[2],[]);
- var b4=blocoEspalhado(nota,'meio-final',q[3],b3.exclusoes||[]);
- return [b1,b2,b3,b4].filter(function(b){return b.jogos.length});
+ var nota=notas(hist),blocos=[];
+ if(ESTRATEGIA==='conc'){
+  var q1=Math.ceil(QTD/2),q2=QTD-q1;
+  blocos=[blocoConcentrado(nota,'inicio',q1),
+          blocoConcentrado(nota,'final',q2)];
+ }else if(ESTRATEGIA==='esp'){
+  var q1=Math.ceil(QTD/2),q2=QTD-q1;
+  var b1=blocoEspalhado(nota,'meio-inicio',q1,[]);
+  var b2=blocoEspalhado(nota,'meio-final',q2,b1.exclusoes||[]);
+  blocos=[b1,b2];
+ }else{
+  var q=[0,0,0,0];
+  for(var i=0;i<QTD;i++)q[i%4]++;
+  var b3=blocoEspalhado(nota,'meio-inicio',q[2],[]);
+  var b4=blocoEspalhado(nota,'meio-final',q[3],b3.exclusoes||[]);
+  blocos=[blocoConcentrado(nota,'inicio',q[0]),
+          blocoConcentrado(nota,'final',q[1]),b3,b4];
+ }
+ return blocos.filter(function(b){return b.jogos.length});
 }
 function bolas(jogo,fortes){
  return jogo.map(function(n){
@@ -178,7 +204,8 @@ function gerar(){
   total++;var chave=j.join('-');if(vistos[chave])repetidos++;vistos[chave]=true;
  })});
  var precisa=Math.ceil(QTD/PREMIO[K]);
- var html='<div class="resumo"><b>'+total+' jogos de '+K+' dezenas, repetidos: '+repetidos+'.</b><br>'+
+ var nomeEst=ESTRATEGIA==='conc'?'MELHORES OPCOES':ESTRATEGIA==='esp'?'DIFERENCIADO':'60 + 60';
+ var html='<div class="resumo"><b>'+total+' jogos de '+K+' dezenas, estrategia '+nomeEst+', repetidos: '+repetidos+'.</b><br>'+
  'Custo R$ '+QTD+', cada 15 paga R$ '+PREMIO[K]+', precisa de '+precisa+' acerto(s) pra lucrar.<br>'+
  (hist.length?('Base: '+hist.length+' concursos.'):'Sem historico: bases sorteadas pelo desenho.')+
  ' Bolas amarelas = fortes.</div>';
