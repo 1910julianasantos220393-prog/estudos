@@ -47,7 +47,6 @@ label{display:block;margin:14px 0 6px;font-weight:bold}
 var TODOS=[];for(var i=1;i<=25;i++)TODOS.push(i);
 var blocosGerados=[],K=21,QTD=120,ESTRATEGIA='misto';
 var PREMIO={15:120000,16:50000,17:9350,18:1850,19:555,20:161,21:51,22:15,23:5};
-
 function fmt(n){return (n<10?'0':'')+n}
 
 (function(){
@@ -141,28 +140,35 @@ function blocoConcentrado(nota,regiao,qtd){
   jogos:escolhidos.map(function(c){return bs.fortes.concat(c).sort(function(a,b){return a-b})})};
 }
 function blocoEspalhado(nota,regiao,qtd,jaTem){
- var jogos=[],exclusoes=jaTem.slice(),qExcl=25-K;
- function pesoFalha(n){
+ var jogos=[],exclusoes=jaTem.slice(),qExcl=25-K,uso={};
+ TODOS.forEach(function(n){uso[n]=0});
+ jaTem.forEach(function(e){e.forEach(function(n){uso[n]++})});
+ function pesoBase(n){
   var bias=regiao==='meio-inicio'?(n<=13?10:-6):(n>=13?10:-6);
   return Math.max(2,110-nota[n]+bias);
  }
+ function peso(n){return pesoBase(n)/(1+uso[n]*1.5)}
  for(var j=0;j<qtd;j++){
-  var melhor=null,melhorNota=-1;
+  var melhor=null,melhorNota=-1e9;
   for(var t=0;t<250;t++){
    var pool=TODOS.slice(),excl=[];
    while(excl.length<qExcl){
-    var soma=pool.reduce(function(s,n){return s+pesoFalha(n)},0),r=Math.random()*soma,acc=0;
-    for(var k=0;k<pool.length;k++){acc+=pesoFalha(pool[k]);if(r<=acc){excl.push(pool.splice(k,1)[0]);break}}
+    var soma=pool.reduce(function(s,n){return s+peso(n)},0),r=Math.random()*soma,acc=0;
+    for(var k=0;k<pool.length;k++){acc+=peso(pool[k]);if(r<=acc){excl.push(pool.splice(k,1)[0]);break}}
    }
    var dist=99;
    exclusoes.forEach(function(e){
     var comum=excl.filter(function(n){return e.indexOf(n)>=0}).length;
     if(qExcl-comum<dist)dist=qExcl-comum;
    });
-   var valor=dist*30+excl.reduce(function(s,n){return s+pesoFalha(n)},0)/10+Math.random()*8;
+   var valor=dist*25
+    -excl.reduce(function(s,n){return s+uso[n]},0)*6
+    +excl.reduce(function(s,n){return s+pesoBase(n)},0)/15
+    +Math.random()*8;
    if(valor>melhorNota){melhorNota=valor;melhor=excl}
   }
   exclusoes.push(melhor);
+  melhor.forEach(function(n){uso[n]++});
   jogos.push(TODOS.filter(function(n){return melhor.indexOf(n)<0}));
  }
  return {nome:'DIFERENCIADO '+(regiao==='meio-inicio'?'(inicio)':'(final)'),
@@ -187,7 +193,36 @@ function montar(hist){
   blocos=[blocoConcentrado(nota,'inicio',q[0]),
           blocoConcentrado(nota,'final',q[1]),b3,b4];
  }
- return blocos.filter(function(b){return b.jogos.length});
+ blocos=blocos.filter(function(b){return b.jogos.length});
+ return semRepetidos(blocos,nota);
+}
+function semRepetidos(blocos,nota){
+ var vistos={};
+ blocos.forEach(function(b){
+  b.jogos=b.jogos.map(function(jogo){
+   var chave=jogo.join('-');
+   if(!vistos[chave]){vistos[chave]=true;return jogo}
+   var novo=null;
+   if(b.fortes.length){
+    var combos=combos4(b.fracas);
+    for(var t=0;t<combos.length&&!novo;t++){
+     var c=combos[Math.floor(Math.random()*combos.length)];
+     var cand=b.fortes.concat(c).sort(function(a,b2){return a-b2});
+     if(!vistos[cand.join('-')])novo=cand;
+    }
+   }
+   for(var t2=0;t2<2000&&!novo;t2++){
+    var pool=TODOS.slice(),excl=[];
+    while(excl.length<25-K)
+     excl.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    var cand2=TODOS.filter(function(n){return excl.indexOf(n)<0});
+    if(!vistos[cand2.join('-')])novo=cand2;
+   }
+   vistos[novo.join('-')]=true;
+   return novo;
+  });
+ });
+ return blocos;
 }
 function bolas(jogo,fortes){
  return jogo.map(function(n){
