@@ -2,382 +2,180 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lotofácil Pro - Base Real & Matriz de Retenção</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falhas e Fixas</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
-  body{background:#e2f1ef;padding:10px;color:#1e293b}
-  .wrap{max-width:1160px;margin:0 auto}
-
-  .top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-  @media(max-width:768px){.top{grid-template-columns:1fr 1fr}}
-  .box-ctrl{background:linear-gradient(180deg,#0f766e,#064e3b);border:1.5px solid #022c22;border-radius:12px;padding:8px;color:#fff;text-align:center}
-  .box-ctrl label{display:block;font-size:11px;font-weight:800;margin-bottom:4px;text-transform:uppercase}
-  .step{display:flex;align-items:center;justify-content:center;gap:6px}
-  .step button{width:30px;height:30px;border-radius:50%;border:1.5px solid #5eead4;background:#042f2e;color:#fff;font-weight:900;cursor:pointer}
-  .step input{width:76px;padding:4px;border-radius:8px;border:none;text-align:center;font-size:16px;font-weight:800}
-  .sub-info{font-size:11px;color:#a7f3d0;margin-top:4px;font-weight:600}
-  .btn-calc{background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #0c4a6e;border-radius:12px;color:#fff;font-weight:800;font-size:13px;cursor:pointer;padding:10px}
-  .btn-calc:hover{filter:brightness(1.1)}
-
-  .main-2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-  @media(max-width:768px){.main-2-grid{grid-template-columns:1fr}}
-  .hero-card{border-radius:14px;overflow:hidden;border:2px solid #1e293b;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.12)}
-  .hero-head{padding:9px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;text-transform:uppercase}
-  .hero-fixa .hero-head{background:linear-gradient(135deg,#15803d,#064e3b)}
-  .hero-fixa .hero-body{background:linear-gradient(180deg,#dcfce7,#bbf7d0)}
-  .hero-falha .hero-head{background:linear-gradient(135deg,#dc2626,#7f1d1d)}
-  .hero-falha .hero-body{background:linear-gradient(180deg,#fee2e2,#fecaca)}
-  .hero-body{padding:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:64px;align-items:center}
-  .hero-ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 3px 5px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.35);transition:.2s}
-  .hero-fixa .hero-ball{background:radial-gradient(circle at 35% 30%,#22c55e,#14532d)}
-  .hero-falha .hero-ball{background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d)}
-
-  .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-  @media(max-width:768px){.mid{grid-template-columns:1fr}}
-  .panel{background:#fff;border:1.5px solid #0f766e;border-radius:12px;padding:8px 12px;text-align:center}
-  .panel h3{font-size:13px;font-weight:800;margin-bottom:6px;color:#0f766e}
-  .row-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-  .b-sm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-  .b-purp{background:#7e22ce;color:#fff}
-  .b-out{background:#f1f5f9;border:1.5px solid #475569;color:#1e293b}
-  .b-act{background:#16a34a;color:#fff}
-  .radios{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;font-size:11px;font-weight:700}
-
-  .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  @media(max-width:900px){.grid12{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:500px){.grid12{grid-template-columns:1fr}}
-  .card{border-radius:12px;overflow:hidden;border:1.5px solid #334155;background:#fff}
-  .c-head{padding:7px 10px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
-  .c-body{padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;justify-items:center}
-  .ball{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.25);transition:.2s}
-
-  .failed{background:#1e293b!important;color:#64748b!important;opacity:.42;transform:scale(.9);box-shadow:none!important}
-
-  .t1 .c-head{background:#dc2626}.t1 .c-body{background:#fef2f2}.t1 .ball{background:#dc2626}
-  .t2 .c-head{background:#d97706}.t2 .c-body{background:#fffbeb}.t2 .ball{background:#d97706}
-  .t3 .c-head{background:#0284c7}.t3 .c-body{background:#f0f9ff}.t3 .ball{background:#0284c7}
-  .t4 .c-head{background:#16a34a}.t4 .c-body{background:#f0fdf4}.t4 .ball{background:#16a34a}
-  .t5 .c-head{background:#7e22ce}.t5 .c-body{background:#faf5ff}.t5 .ball{background:#7e22ce}
-  .t6 .c-head{background:#92400e}.t6 .c-body{background:#fff7ed}.t6 .ball{background:#b45309}
-  .t7 .c-head{background:#0d9488}.t7 .c-body{background:#f0fdfa}.t7 .ball{background:#0d9488}
-  .t8 .c-head{background:#be123c}.t8 .c-body{background:#fff1f2}.t8 .ball{background:#be123c}
-  .t9 .c-head{background:#059669}.t9 .c-body{background:#ecfdf5}.t9 .ball{background:#059669}
-  .t10 .c-head{background:#b91c1c}.t10 .c-body{background:#fef2f2}.t10 .ball{background:#ea580c}
-  .t11 .c-head{background:#6b21a8}.t11 .c-body{background:#f3e8ff}.t11 .ball{background:#7e22ce}
-  .t12 .c-head{background:#1d4ed8}.t12 .c-body{background:#eff6ff}.t12 .ball{background:#2563eb}
-
-  details{margin-top:10px;background:#fff;padding:8px;border-radius:10px;border:1px solid #0f766e;font-size:12px}
-  textarea{width:100%;height:80px;margin-top:6px;font-family:monospace;font-size:11px;padding:6px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;padding:10px;background:#030b17;color:#fff}
+.app{max-width:520px;margin:0 auto;padding-bottom:20px}
+h1{text-align:center;color:#fbc02d;font-size:24px;margin:8px 0}
+.abas{display:flex;gap:6px;margin-bottom:10px}
+.aba{flex:1;background:#132640;border:1.5px solid #4876ad;border-radius:10px;padding:12px 4px;font-size:13px;font-weight:900;text-align:center;cursor:pointer;color:#cbd5e1}
+.aba.ativa{background:#00a152;color:#032412;border-color:#00e676}
+.card{background:#06162e;border:1.5px solid #1e5799;border-radius:12px;padding:11px;margin-bottom:10px}
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.num{background:#102a4c;border:1.5px solid #3b82f6;border-radius:9px;padding:11px 0;font-weight:900;text-align:center;cursor:pointer;font-size:16px}
+.num.fixa{background:#eab308;color:#111;border-color:#fde68a}
+.num.falha{background:#991b1b;color:#fecaca;border-color:#ef4444;text-decoration:line-through}
+.legenda{display:flex;gap:14px;justify-content:center;font-size:12px;margin:10px 0}
+.ponto{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.resumo{font-size:13px;line-height:1.7;background:#0b1f3a;border:1.5px solid #38bdf8;border-radius:11px;padding:10px}
+input{width:100%;background:#f8fafc;color:#0f172a;border:2px solid #38bdf8;border-radius:8px;padding:10px;font-size:18px;font-weight:900;text-align:center}
+label{font-size:12px;font-weight:800;color:#93c5fd;display:block;margin:8px 0 4px}
+.chips{display:flex;gap:4px;margin-top:6px}
+.chip{flex:1;background:#132f54;border:1px solid #3b82f6;border-radius:6px;padding:7px 0;font-size:12px;font-weight:800;text-align:center;cursor:pointer}
+.chip.sel{background:#fbc02d;color:#111}
+.bgerar{width:100%;background:#fbc02d;border:0;color:#111;border-radius:12px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;margin-top:12px}
+.btodos{width:100%;background:#00a152;color:#032211;border:0;border-radius:9px;padding:13px;font-size:14px;font-weight:900;cursor:pointer;margin-top:10px}
+.bzero{width:100%;background:#b71c1c;color:#fff;border:0;border-radius:9px;padding:11px;font-weight:900;cursor:pointer;margin-top:10px}
+.jogo{background:#0a1c36;border:1px solid #1e3a5f;border-radius:8px;padding:7px;margin:5px 0;font-size:13px;line-height:1.8}
+.b{display:inline-block;background:#15803d;border:1px solid #86efac;border-radius:50%;width:25px;height:25px;line-height:23px;text-align:center;margin:1px;font-weight:800;font-size:12px}
+.b.fixa{background:#eab308;color:#111}
+.aviso{font-size:11px;color:#94a3b8;line-height:1.5;margin-top:12px}
+.oculto{display:none}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="box-ctrl">
-      <label>Concurso (<span id="statusApi">Buscando Caixa...</span>)</label>
-      <div class="step">
-        <button onclick="mudarConc(-1)">&lt;</button>
-        <input type="number" id="inConc" onchange="irConc()">
-        <button onclick="mudarConc(1)">&gt;</button>
-      </div>
-      <div class="sub-info" id="lblModo">Modo: Projeção Base</div>
-    </div>
-    <div class="box-ctrl">
-      <label>Janela Concursos (1-100)</label>
-      <div class="step">
-        <button onclick="stepVal('inJanela',-1,1,100)">-</button>
-        <input type="number" id="inJanela" value="20" min="1" max="100" oninput="calcular(false)">
-        <button onclick="stepVal('inJanela',1,1,100)">+</button>
-      </div>
-      <div class="sub-info">Base de Cruzamento</div>
-    </div>
-    <div class="box-ctrl">
-      <label>Qtd. Fixas / Falhas (1-25)</label>
-      <div class="step">
-        <button onclick="stepVal('inQtd',-1,1,25)">-</button>
-        <input type="number" id="inQtd" value="5" min="1" max="25" oninput="calcular(false)">
-        <button onclick="stepVal('inQtd',1,1,25)">+</button>
-      </div>
-      <div class="sub-info">Exibe Exato nos 2 Quadros</div>
-    </div>
-    <button class="btn-calc" onclick="calcular(false)">⚙️ GERAR / RECALCULAR</button>
-  </div>
-
-  <div class="main-2-grid">
-    <div class="hero-card hero-fixa">
-      <div class="hero-head">
-        <span>✔ Melhores para Fixar</span>
-        <span id="placarFixa">Score: --</span>
-      </div>
-      <div class="hero-body" id="boxTopFixas"></div>
-    </div>
-    <div class="hero-card hero-falha">
-      <div class="hero-head">
-        <span>✖ Melhores para Falhar</span>
-        <span id="placarFalha">Risco: --%</span>
-      </div>
-      <div class="hero-body" id="boxTopFalhas"></div>
-    </div>
-  </div>
-
-  <div class="mid">
-    <div class="panel">
-      <h3 id="titRep">Repetidas & Resultado</h3>
-      <div class="row-balls" id="boxRep"></div>
-    </div>
-    <div class="panel">
-      <h3>Ausentes (Destacar Grupo)</h3>
-      <div class="row-balls" id="boxAus"></div>
-      <div class="radios">
-        <label><input type="radio" name="rad" value="fixas" checked onchange="renderAus()"> Fixas</label>
-        <label><input type="radio" name="rad" value="alta" onchange="renderAus()"> Tend. Alta</label>
-        <label><input type="radio" name="rad" value="quentes" onchange="renderAus()"> Quentes</label>
-        <label><input type="radio" name="rad" value="frias" onchange="renderAus()"> Frias</label>
-        <label><input type="radio" name="rad" value="atrasadas" onchange="renderAus()"> Atrasadas</label>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid12" id="grid12"></div>
-
-  <details>
-    <summary>📂 Base de Resultados (Automática da API ou Cole Manualmente)</summary>
-    <textarea id="txtBase"></textarea>
-    <button class="btn-calc" style="padding:6px 12px;font-size:12px;margin-top:4px" onclick="importar()">Aplicar Base Colada</button>
-  </details>
+<div class="app">
+<h1>FALHAS E FIXAS</h1>
+<div class="abas">
+<div class="aba ativa" id="abaBtn1" onclick="trocarAba(1)">FALHAS E FIXAS</div>
+<div class="aba" id="abaBtn2" onclick="trocarAba(2)">GERADOR DE JOGOS</div>
 </div>
-
-<script>
-const MIOLO=[7,8,9,12,13,14,17,18,19];
-let db=[], idx=0, topFixasCache=[], topFalhasCache=[], quadrosCache=[], catsCache={};
-
-async function buscarResultadosReais() {
-  const statusEl = document.getElementById("statusApi");
-  statusEl.innerText = "Conectando...";
-  try {
-    const resp = await fetch("https://herokuapp.com");
-    if (!resp.ok) throw new Error("Falha na API");
-    const dados = await resp.json();
-    const recentes = dados.slice(0, 105).reverse().map(item => ({
-      num: item.concurso,
-      dez: item.dezenas.map(Number).sort((a, b) => a - b)
-    }));
-    if (recentes.length >= 10) {
-      db = recentes;
-      document.getElementById("txtBase").value = db.map(c => `${c.num}: ${c.dez.map(n => String(n).padStart(2, '0')).join(' ')}`).join("\n");
-      idx = db.length - 1;
-      statusEl.innerText = "BASE REAL OK";
-      calcular(false);
-      return;
-    }
-  } catch (e) {
-    statusEl.innerText = "OFFLINE (Cole Base)";
-    if (db.length === 0) gerarFallback();
-  }
-}
-
-function gerarFallback() {
-  for(let i=0;i<60;i++){
-    let p=Array.from({length:25},(_,k)=>k+1).sort(()=>Math.random()-.5);
-    db.push({num:3800+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
-  }
-  document.getElementById("txtBase").value=db.map(c=>`${c.num}: ${c.dez.map(n=>String(n).padStart(2,'0')).join(' ')}`).join("\n");
-  idx=db.length-1;
-  calcular(false);
-}
-
-function importar(){
-  const linhas=document.getElementById("txtBase").value.trim().split("\n");
-  const nova=[]; let auto=1;
-  for(let l of linhas){
-    let pts=l.split(":"); let num=pts.length>1?parseInt(pts[0].replace(/\D/g,''))||auto++:auto++;
-    let nums=(pts.length>1?pts[1]:l).match(/\d+/g);
-    if(nums){
-      let d=[...new Set(nums.map(Number).filter(n=>n>=1&&n<=25))];
-      if(d.length===15) nova.push({num, dez:d.sort((a,b)=>a-b)});
-    }
-  }
-  if(nova.length<3) return alert("Mínimo 3 concursos válidos.");
-  db=nova; idx=db.length-1;
-  document.getElementById("statusApi").innerText = "BASE MANUAL OK";
-  calcular(false);
-}
-
-function stepVal(id,d,min,max){
-  const el=document.getElementById(id);
-  el.value=Math.max(min,Math.min(max,(parseInt(el.value)||min)+d));
-  calcular(false);
-}
-
-function mudarConc(d){
-  if(idx+d<1||idx+d>=db.length) return;
-  idx+=d;
-  calcular(d>0);
-}
-
-function irConc(){
-  const n=parseInt(document.getElementById("inConc").value);
-  const f=db.findIndex(c=>c.num===n);
-  if(f>0){idx=f; calcular(false);}
-}
-
-function calcular(modoConferencia){
-  if(db.length < 2) return;
-  const atual=db[idx], ant=db[idx-1];
-  document.getElementById("inConc").value=atual.num;
-  document.getElementById("lblModo").innerText=modoConferencia?"Conferindo (Escuras = Falharam)":"Projeção Gerada";
-
-  const rep=atual.dez.filter(d=>ant.dez.includes(d));
-  const aus=Array.from({length:25},(_,k)=>k+1).filter(d=>!atual.dez.includes(d));
-  document.getElementById("titRep").innerText=`Repetidas (${ant.num} → ${atual.num}): ${rep.length} dez.`;
-  document.getElementById("boxRep").innerHTML=rep.map(d=>`<div class="b-sm b-purp">${String(d).padStart(2,'0')}</div>`).join("");
-
-  if(!modoConferencia){
-    const rawJan = parseInt(document.getElementById("inJanela").value);
-    const rawQtd = parseInt(document.getElementById("inQtd").value);
-    const jan = isNaN(rawJan) ? 20 : Math.max(1, Math.min(100, rawJan));
-    const qtd = isNaN(rawQtd) ? 5 : Math.max(1, Math.min(25, rawQtd));
-
-    const rec=db.slice(Math.max(0,idx+1-jan),idx+1);
-    const tot=rec.length, met=Math.max(1,Math.floor(tot/2));
-    const ultimoSorteio=atual.dez;
-
-    let ciclo=new Set();
-    rec.forEach(c=>{c.dez.forEach(d=>ciclo.add(d)); if(ciclo.size===25) ciclo.clear();});
-
-    const st=[];
-    for(let d=1;d<=25;d++){
-      let ap=0, apRec=0, apAnt=0, atr=0, seq=0;
-      let saiuAntes=0, repetiuAposSair=0, falhouAntes=0, voltouAposFalhar=0;
-
-      rec.forEach((c,i)=>{
-        const saiu = c.dez.includes(d);
-        if(saiu){ap++; i>=tot-met?apRec++:apAnt++;}
-        if(i < tot - 1){
-          const saiuProx = rec[i+1].dez.includes(d);
-          if(saiu){ saiuAntes++; if(saiuProx) repetiuAposSair++; }
-          else { falhouAntes++; if(saiuProx) voltouAposFalhar++; }
-        }
-      });
-
-      for(let i=tot-1;i>=0;i--){
-        if(rec[i].dez.includes(d)){if(atr===0)seq++;else break;}
-        else{if(seq===0)atr++;else break;}
-      }
-
-      const freq=(ap/tot)*100;
-      const mom=(apRec/met)*100 - ((tot-met)>0?(apAnt/(tot-met))*100:0);
-      const taxaRetencao = saiuAntes > 0 ? (repetiuAposSair / saiuAntes) * 100 : 60;
-      const taxaRetorno = falhouAntes > 0 ? (voltouAposFalhar / falhouAntes) * 100 : 60;
-      const faltaCiclo=!ciclo.has(d);
-      const saiuUltimo=ultimoSorteio.includes(d);
-
-      let scoreFix = (freq * 0.35) + (mom * 0.20) + (faltaCiclo ? 35 : 0);
-      if (saiuUltimo) {
-        scoreFix += (taxaRetencao * 0.45) - (seq >= 4 ? seq * 7 : 0);
-      } else {
-        scoreFix += (taxaRetorno * 0.45) + (atr >= 2 ? 12 : 0);
-      }
-
-      let probFal = 0;
-      if (saiuUltimo) {
-        probFal = (100 - taxaRetencao) * 0.65 + (seq >= 3 ? seq * 8 : 0) + (mom < 0 ? Math.abs(mom) * 0.2 : 0);
-      } else {
-        probFal = (100 - taxaRetorno) * 0.65 - (faltaCiclo ? 40 : 0) - (atr >= 2 ? 15 : 0);
-      }
-      probFal = Math.min(95, Math.max(8, probFal));
-
-      st.push({d,freq,atr,seq,mom,scoreFix,probFal,saiuUltimo,miolo:MIOLO.includes(d),par:d%2===0});
-    }
-
-    // Ranking independente para entregar exatamente "qtd" em ambos os quadros
-    topFixasCache = [...st].sort((a,b)=>b.scoreFix-a.scoreFix).slice(0,qtd).sort((a,b)=>a.d-b.d);
-
-    // Ordena por risco de falha (priorizando quebra de repetição do último concurso)
-    const falhasOrdenadas = [...st].sort((a,b)=>b.probFal-a.probFal);
-    topFalhasCache = falhasOrdenadas.slice(0,qtd).sort((a,b)=>a.d-b.d);
-
-    const med=(a,k)=>a.length?(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1):"0.0";
-    document.getElementById("placarFixa").innerText=`Score: ${med(topFixasCache,'scoreFix')} pts`;
-    document.getElementById("placarFalha").innerText=`Risco Falha: ${med(topFalhasCache,'probFal')}%`;
-
-    const fAlta=falhasOrdenadas.slice(0,qtd);
-    const fMed=falhasOrdenadas.slice(5,5+qtd);
-    const fBaixa=[...st].sort((a,b)=>a.probFal-b.probFal).slice(0,qtd);
-    const quentes=[...st].sort((a,b)=>b.freq-a.freq).slice(0,qtd);
-    const frias=[...st].sort((a,b)=>a.freq-b.freq).slice(0,qtd);
-    const atras=[...st].sort((a,b)=>b.atr-a.atr||a.freq-b.freq).slice(0,qtd);
-    const tAlta=[...st].sort((a,b)=>b.mom-a.mom).slice(0,qtd);
-    const tQueda=[...st].sort((a,b)=>a.mom-b.mom).slice(0,qtd);
-    const mornas=[...st].sort((a,b)=>Math.abs(a.freq-58)-Math.abs(b.freq-58)).slice(0,qtd);
-    const miolo=st.filter(x=>x.miolo).sort((a,b)=>b.freq-a.freq);
-    const parImp=[...falhasOrdenadas.filter(x=>x.par).slice(0,Math.ceil(qtd/2)),...falhasOrdenadas.filter(x=>!x.par).slice(0,Math.floor(qtd/2))];
-
-    catsCache={aus, fixas:topFixasCache.map(x=>x.d), alta:tAlta.map(x=>x.d), quentes:quentes.map(x=>x.d), frias:frias.map(x=>x.d), atrasadas:atras.map(x=>x.d)};
-
-    quadrosCache=[
-      {t:"t1",tit:"FALHAS ALTA",val:med(fAlta,'probFal')+"%",list:fAlta},
-      {t:"t2",tit:"FALHAS MÉDIA",val:med(fMed,'probFal')+"%",list:fMed},
-      {t:"t3",tit:"FALHAS BAIXA",val:med(fBaixa,'probFal')+"%",list:fBaixa},
-      {t:"t4",tit:"QUENTES",val:med(quentes,'freq')+"%",list:quentes},
-      {t:"t5",tit:"FRIAS",val:med(frias,'freq')+"%",list:frias},
-      {t:"t6",tit:"MAIS ATRASADAS",val:med(atras,'atr'),list:atras},
-      {t:"t7",tit:"TENDÊNCIA ALTA",val:"+"+Math.abs(med(tAlta,'mom'))+"%",list:tAlta},
-      {t:"t8",tit:"TENDÊNCIA QUEDA",val:Math.abs(med(tQueda,'mom'))+"%",list:tQueda},
-      {t:"t9",tit:"BOAS P/ FIXAR",val:med(topFixasCache,'freq')+"%",list:topFixasCache},
-      {t:"t10",tit:"MORNAS",val:med(mornas,'freq')+"%",list:mornas},
-      {t:"t11",tit:"MIOLO",val:med(miolo,'freq')+"%",list:miolo},
-      {t:"t12",tit:"PAR/ÍMPAR FALHA",val:med(parImp,'probFal')+"%",list:parImp}
-    ];
-  } else {
-    catsCache.aus=aus;
-    const acertouFixas = topFixasCache.filter(x => atual.dez.includes(x.d)).length;
-    const acertouFalhas = topFalhasCache.filter(x => !atual.dez.includes(x.d)).length;
-    document.getElementById("placarFixa").innerText = `Acertou: ${acertouFixas}/${topFixasCache.length}`;
-    document.getElementById("placarFalha").innerText = `Falharam: ${acertouFalhas}/${topFalhasCache.length}`;
-  }
-
-  renderAus();
-  renderHeroQuadros(modoConferencia, atual.dez);
-  renderQuadros(modoConferencia, atual.dez);
-}
-
-function renderAus(){
-  const sel=document.querySelector('input[name="rad"]:checked').value;
-  const grp=catsCache[sel]||[];
-  document.getElementById("boxAus").innerHTML=(catsCache.aus||[]).map(d=>
-    `<div class="b-sm ${grp.includes(d)?'b-act':'b-out'}">${String(d).padStart(2,'0')}</div>`
-  ).join("");
-}
-
-function renderHeroQuadros(conferir, sorteioAtual){
-  document.getElementById("boxTopFixas").innerHTML=topFixasCache.map(x=>{
-    const falhou = conferir && !sorteioAtual.includes(x.d);
-    return `<div class="hero-ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
-  }).join("");
-
-  document.getElementById("boxTopFalhas").innerHTML=topFalhasCache.map(x=>{
-    const falhou = conferir && !sorteioAtual.includes(x.d);
-    return `<div class="hero-ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
-  }).join("");
-}
-
-function renderQuadros(conferir, sorteioAtual){
-  document.getElementById("grid12").innerHTML=quadrosCache.map(q=>`
-    <div class="card ${q.t}">
-      <div class="c-head"><span>${q.tit}</span><span>${q.val}</span></div>
-      <div class="c-body">
-        ${q.list.map(x=>{
-          const falhou = conferir && !sorteioAtual.includes(x.d);
-          return `<div class="ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
-        }).join("")}
-      </div>
-    </div>
-  `).join("");
-}
-
-buscarResultadosReais();
+<div id="aba1">
+<div class="card">
+<div class="legenda">
+<span><span class="ponto" style="background:#eab308"></span>Fixa</span>
+<span><span class="ponto" style="background:#991b1b"></span>Falha</span>
+<span><span class="ponto" style="background:#102a4c;border:1px solid #3b82f6"></span>Livre</span>
+</div>
+<div style="text-align:center;font-size:12px;color:#93c5fd;margin-bottom:8px">Toca no número: 1x fixa, 2x falha, 3x limpa</div>
+<div class="grade" id="grade"></div>
+<button class="bzero" onclick="zerar()">ZERAR TUDO</button>
+</div>
+<div class="resumo" id="resumo"></div>
+</div>
+<div id="aba2" class="oculto">
+<div class="card">
+<label>DEZENAS POR JOGO (15 a 23)</label>
+<input id="inpDez" type="number" min="15" max="23" value="21" onchange="sincDez(this.value)">
+<div class="chips" id="chips"></div>
+<label>QUANTIDADE DE JOGOS</label>
+<input id="qtd" type="number" min="1" max="1000" value="100">
+<button class="bgerar" onclick="gerar()">GERAR JOGOS</button>
+<div id="erro" style="color:#f87171;font-size:13px;margin-top:8px;text-align:center"></div>
+</div>
+<div id="saida"></div>
+</div>
+<p class="aviso">Os sorteios são aleatórios: o app organiza seus jogos a partir das suas fixas e falhas, mas não prevê resultados. Aposte só o que pode perder. Maiores de 18 anos.</p>
+</div>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falhas e Fixas</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;padding:10px;background:#030b17;color:#fff}
+.app{max-width:520px;margin:0 auto;padding-bottom:20px}
+h1{text-align:center;color:#fbc02d;font-size:24px;margin:8px 0}
+.abas{display:flex;gap:6px;margin-bottom:10px}
+.aba{flex:1;background:#132640;border:1.5px solid #4876ad;border-radius:10px;padding:12px 4px;font-size:13px;font-weight:900;text-align:center;cursor:pointer;color:#cbd5e1}
+.aba.ativa{background:#00a152;color:#032412;border-color:#00e676}
+.card{background:#06162e;border:1.5px solid #1e5799;border-radius:12px;padding:11px;margin-bottom:10px}
+.grade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.num{background:#102a4c;border:1.5px solid #3b82f6;border-radius:9px;padding:11px 0;font-weight:900;text-align:center;cursor:pointer;font-size:16px}
+.num.fixa{background:#eab308;color:#111;border-color:#fde68a}
+.num.falha{background:#991b1b;color:#fecaca;border-color:#ef4444;text-decoration:line-through}
+.legenda{display:flex;gap:14px;justify-content:center;font-size:12px;margin:10px 0}
+.ponto{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.resumo{font-size:13px;line-height:1.7;background:#0b1f3a;border:1.5px solid #38bdf8;border-radius:11px;padding:10px}
+input{width:100%;background:#f8fafc;color:#0f172a;border:2px solid #38bdf8;border-radius:8px;padding:10px;font-size:18px;font-weight:900;text-align:center}
+label{font-size:12px;font-weight:800;color:#93c5fd;display:block;margin:8px 0 4px}
+.chips{display:flex;gap:4px;margin-top:6px}
+.chip{flex:1;background:#132f54;border:1px solid #3b82f6;border-radius:6px;padding:7px 0;font-size:12px;font-weight:800;text-align:center;cursor:pointer}
+.chip.sel{background:#fbc02d;color:#111}
+.bgerar{width:100%;background:#fbc02d;border:0;color:#111;border-radius:12px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;margin-top:12px}
+.btodos{width:100%;background:#00a152;color:#032211;border:0;border-radius:9px;padding:13px;font-size:14px;font-weight:900;cursor:pointer;margin-top:10px}
+.bzero{width:100%;background:#b71c1c;color:#fff;border:0;border-radius:9px;padding:11px;font-weight:900;cursor:pointer;margin-top:10px}
+.jogo{background:#0a1c36;border:1px solid #1e3a5f;border-radius:8px;padding:7px;margin:5px 0;font-size:13px;line-height:1.8}
+.b{display:inline-block;background:#15803d;border:1px solid #86efac;border-radius:50%;width:25px;height:25px;line-height:23px;text-align:center;margin:1px;font-weight:800;font-size:12px}
+.b.fixa{background:#eab308;color:#111}
+.aviso{font-size:11px;color:#94a3b8;line-height:1.5;margin-top:12px}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>FALHAS E FIXAS</h1>
+<div class="abas">
+<div class="aba ativa" id="abaBtn1" onclick="trocarAba(1)">FALHAS E FIXAS</div>
+<div class="aba" id="abaBtn2" onclick="trocarAba(2)">GERADOR DE JOGOS</div>
+</div>
+<div id="aba1">
+<div class="card">
+<div class="legenda">
+<span><span class="ponto" style="background:#eab308"></span>Fixa</span>
+<span><span class="ponto" style="background:#991b1b"></span>Falha</span>
+<span><span class="ponto" style="background:#102a4c;border:1px solid #3b82f6"></span>Livre</span>
+</div>
+<div style="text-align:center;font-size:12px;color:#93c5fd;margin-bottom:8px">Toca no número: 1x fixa, 2x falha, 3x limpa</div>
+<div class="grade" id="grade"></div>
+<button class="bzero" onclick="zerar()">ZERAR TUDO</button>
+</div>
+<div class="resumo" id="resumo"></div>
+</div>
+<div id="aba2" class="oculto">
+<div class="card">
+<label>DEZENAS POR JOGO (15 a 23)</label>
+<input id="inpDez" type="number" min="15" max="23" value="21" onchange="sincDez(this.value)">
+<div class="chips" id="chips"></div>
+<label>QUANTIDADE DE JOGOS</label>
+<input id="qtd" type="number" min="1" max="1000" value="100">
+<button class="bgerar" onclick="gerar()">GERAR JOGOS</button>
+<div id="erro" style="color:#f87171;font-size:13px;margin-top:8px;text-align:center"></div>
+</div>
+<div id="saida"></div>
+</div>
+<p class="aviso">Os sorteios são aleatórios: o app organiza seus jogos a partir das suas fixas e falhas, mas não prevê resultados. Aposte só o que pode perder. Maiores de 18 anos.</p>
+</div>
+function embaralhar(a){
+a=a.slice();
+for(var i=a.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1));
+var t=a[i];a[i]=a[j];a[j]=t;}
+return a;}
+function gerar(){
+var f=fixas(),x=falhas(),liv=livres();
+var qtd=Math.max(1,Math.min(1000,
+parseInt(document.getElementById('qtd').value)||100));
+document.getElementById('qtd').value=qtd;
+var erro=document.getElementById('erro');
+if(f.length>K){erro.textContent='Fixas demais: '+f.length+' fixas pra jogo de '+K+'.';return;}
+if(x.length>25-K){erro.textContent='Falhas demais: '+x.length+' falhas, o máximo pra '+K+' dezenas é '+(25-K)+'.';return;}
+erro.textContent='';
+var faltam=K-f.length;
+jogos=[];var vistos={},tentativas=0;
+while(jogos.length<qtd&&tentativas<qtd*200){
+tentativas++;
+var jogo=f.concat(embaralhar(liv).slice(0,faltam))
+.sort(function(a,b){return a-b;});
+var chave=jogo.join('-');
+if(!vistos[chave]){vistos[chave]=1;jogos.push(jogo);}}
+var h='<button class="btodos" onclick="copiarTodos()">COPIAR TODOS OS '+jogos.length+' JOGOS</button>';
+jogos.forEach(function(j,i){
+h+='<div class="jogo"><b>#'+fmt(i+1)+'</b> '
++j.map(function(n){
+return '<span class="b'+(estado[n]===1?' fixa':'')+'">'+fmt(n)+'</span>';
+}).join('')+'</div>';});
+document.getElementById('saida').innerHTML=h;
+document.getElementById('saida').scrollIntoView({behavior:'smooth'});}
+function copiarTodos(){
+if(!jogos.length)return;
+var txt=jogos.map(function(j){return j.map(fmt).join(' ');}).join('\n');
+navigator.clipboard.writeText(txt).then(function(){
+alert(jogos.length+' jogos copiados!');});}
 </script>
 </body>
 </html>
