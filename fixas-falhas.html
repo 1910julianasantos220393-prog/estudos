@@ -87,7 +87,7 @@
       <label>Janela Concursos (1-100)</label>
       <div class="step">
         <button onclick="stepVal('inJanela',-1,1,100)">-</button>
-        <input type="number" id="inJanela" value="20" min="1" max="100" onchange="calcular(false)">
+        <input type="number" id="inJanela" value="20" min="1" max="100" oninput="calcular(false)">
         <button onclick="stepVal('inJanela',1,1,100)">+</button>
       </div>
       <div class="sub-info">Base de Cruzamento</div>
@@ -96,15 +96,14 @@
       <label>Qtd. Fixas / Falhas (1-25)</label>
       <div class="step">
         <button onclick="stepVal('inQtd',-1,1,25)">-</button>
-        <input type="number" id="inQtd" value="5" min="1" max="25" onchange="calcular(false)">
+        <input type="number" id="inQtd" value="5" min="1" max="25" oninput="calcular(false)">
         <button onclick="stepVal('inQtd',1,1,25)">+</button>
       </div>
-      <div class="sub-info">Proporção 70% Últ. / 30% Aus.</div>
+      <div class="sub-info">Exibe Exato nos 2 Quadros</div>
     </div>
-    <button class="btn-calc" onclick="buscarResultadosReais()">🔄 BUSCAR CAIXA<br>& RECALCULAR</button>
+    <button class="btn-calc" onclick="calcular(false)">⚙️ GERAR / RECALCULAR</button>
   </div>
 
-  <!-- 2 Quadros Principais: Fixas e Falhas -->
   <div class="main-2-grid">
     <div class="hero-card hero-fixa">
       <div class="hero-head">
@@ -115,14 +114,13 @@
     </div>
     <div class="hero-card hero-falha">
       <div class="hero-head">
-        <span>✖ Melhores para Falhar (Retenção/Queda)</span>
+        <span>✖ Melhores para Falhar</span>
         <span id="placarFalha">Risco: --%</span>
       </div>
       <div class="hero-body" id="boxTopFalhas"></div>
     </div>
   </div>
 
-  <!-- Repetidas e Ausentes -->
   <div class="mid">
     <div class="panel">
       <h3 id="titRep">Repetidas & Resultado</h3>
@@ -141,10 +139,8 @@
     </div>
   </div>
 
-  <!-- 12 Quadros -->
   <div class="grid12" id="grid12"></div>
 
-  <!-- Base Histórica -->
   <details>
     <summary>📂 Base de Resultados (Automática da API ou Cole Manualmente)</summary>
     <textarea id="txtBase"></textarea>
@@ -156,7 +152,6 @@
 const MIOLO=[7,8,9,12,13,14,17,18,19];
 let db=[], idx=0, topFixasCache=[], topFalhasCache=[], quadrosCache=[], catsCache={};
 
-// Busca resultados reais da Lotofácil via API pública
 async function buscarResultadosReais() {
   const statusEl = document.getElementById("statusApi");
   statusEl.innerText = "Conectando...";
@@ -164,7 +159,6 @@ async function buscarResultadosReais() {
     const resp = await fetch("https://herokuapp.com");
     if (!resp.ok) throw new Error("Falha na API");
     const dados = await resp.json();
-    // Pega os últimos 105 concursos e ordena do mais antigo para o mais recente
     const recentes = dados.slice(0, 105).reverse().map(item => ({
       num: item.concurso,
       dez: item.dezenas.map(Number).sort((a, b) => a - b)
@@ -186,7 +180,7 @@ async function buscarResultadosReais() {
 function gerarFallback() {
   for(let i=0;i<60;i++){
     let p=Array.from({length:25},(_,k)=>k+1).sort(()=>Math.random()-.5);
-    db.push({num:3200+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
+    db.push({num:3800+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
   }
   document.getElementById("txtBase").value=db.map(c=>`${c.num}: ${c.dez.map(n=>String(n).padStart(2,'0')).join(' ')}`).join("\n");
   idx=db.length-1;
@@ -240,8 +234,11 @@ function calcular(modoConferencia){
   document.getElementById("boxRep").innerHTML=rep.map(d=>`<div class="b-sm b-purp">${String(d).padStart(2,'0')}</div>`).join("");
 
   if(!modoConferencia){
-    const jan=Math.max(1,Math.min(100,parseInt(document.getElementById("inJanela").value)||20));
-    const qtd=Math.max(1,Math.min(25,parseInt(document.getElementById("inQtd").value)||5));
+    const rawJan = parseInt(document.getElementById("inJanela").value);
+    const rawQtd = parseInt(document.getElementById("inQtd").value);
+    const jan = isNaN(rawJan) ? 20 : Math.max(1, Math.min(100, rawJan));
+    const qtd = isNaN(rawQtd) ? 5 : Math.max(1, Math.min(25, rawQtd));
+
     const rec=db.slice(Math.max(0,idx+1-jan),idx+1);
     const tot=rec.length, met=Math.max(1,Math.floor(tot/2));
     const ultimoSorteio=atual.dez;
@@ -252,7 +249,6 @@ function calcular(modoConferencia){
     const st=[];
     for(let d=1;d<=25;d++){
       let ap=0, apRec=0, apAnt=0, atr=0, seq=0;
-      // Taxa individual de Retenção (repetiu após sair) e Retorno (voltou após falhar)
       let saiuAntes=0, repetiuAposSair=0, falhouAntes=0, voltouAposFalhar=0;
 
       rec.forEach((c,i)=>{
@@ -277,7 +273,6 @@ function calcular(modoConferencia){
       const faltaCiclo=!ciclo.has(d);
       const saiuUltimo=ultimoSorteio.includes(d);
 
-      // Score para Fixar: usa Taxa de Retenção real se saiu no último, ou Taxa de Retorno se está ausente
       let scoreFix = (freq * 0.35) + (mom * 0.20) + (faltaCiclo ? 35 : 0);
       if (saiuUltimo) {
         scoreFix += (taxaRetencao * 0.45) - (seq >= 4 ? seq * 7 : 0);
@@ -285,13 +280,10 @@ function calcular(modoConferencia){
         scoreFix += (taxaRetorno * 0.45) + (atr >= 2 ? 12 : 0);
       }
 
-      // Probabilidade Real de Falhar no Próximo Concurso
       let probFal = 0;
       if (saiuUltimo) {
-        // Se saiu no último, a chance de falhar é o inverso da Taxa de Retenção + exaustão
         probFal = (100 - taxaRetencao) * 0.65 + (seq >= 3 ? seq * 8 : 0) + (mom < 0 ? Math.abs(mom) * 0.2 : 0);
       } else {
-        // Se está ausente, a chance de continuar falhando é o inverso da Taxa de Retorno
         probFal = (100 - taxaRetorno) * 0.65 - (faltaCiclo ? 40 : 0) - (atr >= 2 ? 15 : 0);
       }
       probFal = Math.min(95, Math.max(8, probFal));
@@ -299,26 +291,19 @@ function calcular(modoConferencia){
       st.push({d,freq,atr,seq,mom,scoreFix,probFal,saiuUltimo,miolo:MIOLO.includes(d),par:d%2===0});
     }
 
-    // Melhores Fixas
+    // Ranking independente para entregar exatamente "qtd" em ambos os quadros
     topFixasCache = [...st].sort((a,b)=>b.scoreFix-a.scoreFix).slice(0,qtd).sort((a,b)=>a.d-b.d);
 
-    // Melhores Falhas: Respeita proporção real (~70% vindas das 15 do último concurso e ~30% das 10 ausentes)
-    const fixIds = topFixasCache.map(x=>x.d);
-    const candidatas = st.filter(x=>!fixIds.includes(x.d));
-    const falhasDoUltimo = candidatas.filter(x=>x.saiuUltimo).sort((a,b)=>b.probFal-a.probFal);
-    const falhasDasAusentes = candidatas.filter(x=>!x.saiuUltimo).sort((a,b)=>b.probFal-a.probFal);
-
-    const qtdUlt = Math.ceil(qtd * 0.7);
-    const qtdAus = qtd - qtdUlt;
-    topFalhasCache = [...falhasDoUltimo.slice(0, qtdUlt), ...falhasDasAusentes.slice(0, qtdAus)].sort((a,b)=>a.d-b.d);
+    // Ordena por risco de falha (priorizando quebra de repetição do último concurso)
+    const falhasOrdenadas = [...st].sort((a,b)=>b.probFal-a.probFal);
+    topFalhasCache = falhasOrdenadas.slice(0,qtd).sort((a,b)=>a.d-b.d);
 
     const med=(a,k)=>a.length?(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1):"0.0";
     document.getElementById("placarFixa").innerText=`Score: ${med(topFixasCache,'scoreFix')} pts`;
     document.getElementById("placarFalha").innerText=`Risco Falha: ${med(topFalhasCache,'probFal')}%`;
 
-    const falDesc=[...st].sort((a,b)=>b.probFal-a.probFal);
-    const fAlta=falDesc.slice(0,qtd);
-    const fMed=falDesc.slice(5,5+qtd);
+    const fAlta=falhasOrdenadas.slice(0,qtd);
+    const fMed=falhasOrdenadas.slice(5,5+qtd);
     const fBaixa=[...st].sort((a,b)=>a.probFal-b.probFal).slice(0,qtd);
     const quentes=[...st].sort((a,b)=>b.freq-a.freq).slice(0,qtd);
     const frias=[...st].sort((a,b)=>a.freq-b.freq).slice(0,qtd);
@@ -327,7 +312,7 @@ function calcular(modoConferencia){
     const tQueda=[...st].sort((a,b)=>a.mom-b.mom).slice(0,qtd);
     const mornas=[...st].sort((a,b)=>Math.abs(a.freq-58)-Math.abs(b.freq-58)).slice(0,qtd);
     const miolo=st.filter(x=>x.miolo).sort((a,b)=>b.freq-a.freq);
-    const parImp=[...falDesc.filter(x=>x.par).slice(0,Math.ceil(qtd/2)),...falDesc.filter(x=>!x.par).slice(0,Math.floor(qtd/2))];
+    const parImp=[...falhasOrdenadas.filter(x=>x.par).slice(0,Math.ceil(qtd/2)),...falhasOrdenadas.filter(x=>!x.par).slice(0,Math.floor(qtd/2))];
 
     catsCache={aus, fixas:topFixasCache.map(x=>x.d), alta:tAlta.map(x=>x.d), quentes:quentes.map(x=>x.d), frias:frias.map(x=>x.d), atrasadas:atras.map(x=>x.d)};
 
