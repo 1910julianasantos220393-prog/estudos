@@ -464,137 +464,71 @@ return{blocos:semRepetidos(bl,ana),ana:ana};}
 function gerar(){
 CANCELAR=false;
 var hist=lerHist();
-QTD=Math.max(1,Math.min(200,parseInt(document.getElementById('qtd').value)||15));
+QTD=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value)||15));
 document.getElementById('qtd').value=QTD;
 limiteExibicao=60;salvarCfg();salvarHist();
 var r=montarSync(hist,true);
 ultimoAna=r.ana;blocosGerados=r.blocos;ultimaProva=null;
-document.getElementById('btnProva').style.display='';
-document.getElementById('prova').style.display='none';
 render(r.ana);}
+
 function bolas(j,fortes){
 return j.map(function(n){
-return '<span class="bola'+(fortes.indexOf(n)>=0?' forte':'')
+return '<span class="b'+(fortes.indexOf(n)>=0?' forte':'')
 +'">'+fmt(n)+'</span>';}).join('');}
+
+function copiarJogos(idx){
+var b=blocosGerados[idx];if(!b)return;
+var txt=b.jogos.map(function(j){return j.map(fmt).join(' ');}).join('\n');
+navigator.clipboard.writeText(txt).then(function(){
+alert(b.jogos.length+' jogos copiados!');});}
+
+function verMais(){limiteExibicao+=60;if(ultimoAna)render(ultimoAna);}
+
 function render(ana){
 var h='',total=0,mostrados=0;
-if(ana.ultimo)h+='<div class="ultimo">Último concurso: <b>'
+if(ana.ultimo)h+='<div class="box">Último concurso: <b>'
 +ana.ultimo.map(fmt).join(' ')+'</b></div>';
-h+='<div class="mini"><span class="q">Quentes: '
+h+='<div class="box"><span style="color:#00e676"><b>Quentes:</b> '
 +ana.quentes.map(fmt).join(' ')+'</span><br>'
-+'<span class="f">Frias: '+ana.frias.map(fmt).join(' ')
-+'</span><br><span class="x">Falhas (3+ seguidos): '
-+ana.falhas.map(fmt).join(' ')+'</span>'
-+(ana.faltam.length?'<br><span class="c">Faltam no ciclo: '
-+ana.faltam.map(fmt).join(' ')+'</span>':'')+'</div>';
-blocosGerados.forEach(function(b,bi){
++'<span style="color:#93c5fd"><b>Frias:</b> '
++ana.frias.map(fmt).join(' ')+'</span></div>';
+
+blocosGerados.forEach(function(b,idx){
 total+=b.jogos.length;
-h+='<div class="blocoT">'+b.nome+' ('+b.jogos.length+')</div>';
-if(b.fortes.length)h+='<div class="fortesTxt">Fortes em todos: '
-+b.fortes.map(fmt).join(' ')+'</div>';
-b.jogos.forEach(function(j,ji){
-if(mostrados>=limiteExibicao)return;mostrados++;
-h+='<div class="jogo"><span class="jn">'+(ji+1)+'</span>'
-+bolas(j,b.fortes)
-+'<button class="cop" onclick="copiarUm('+bi+','+ji+')">Copiar</button></div>';});});
-if(total>mostrados)h+='<button class="mais" onclick="mostrarMais()">Mostrar mais ('
-+(total-mostrados)+' restantes)</button>';
-document.getElementById('saida').innerHTML=
-h||'<div class="mini">Nenhum jogo gerado.</div>';
-document.getElementById('acoes').style.display=total?'':'none';}
-function mostrarMais(){limiteExibicao+=60;render(ultimoAna);}
-function textoJogos(){
-var t=[];
-blocosGerados.forEach(function(b){
-t.push(b.nome);
-b.jogos.forEach(function(j,i){
-t.push((i+1)+': '+j.map(fmt).join(' '));});
-t.push('');});
-return t.join('\n');}
-function copiarUm(bi,ji){
-navigator.clipboard.writeText(
-blocosGerados[bi].jogos[ji].map(fmt).join(' '))
-.then(function(){alert('Copiado!');});}
-function copiarTudo(){
-navigator.clipboard.writeText(textoJogos())
-.then(function(){alert('Todos copiados!');});}
-function baixar(){
-var a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([textoJogos()],
-{type:'text/plain'}));
-a.download='jogos.txt';a.click();}
+if(mostrados>=limiteExibicao)return;
+h+='<div class="bhdr"><span>'+b.nome+' ('+b.jogos.length+')</span></div>';
+b.jogos.forEach(function(j){
+if(mostrados>=limiteExibicao)return;
+mostrados++;
+h+='<div class="jogo"><b>#'+fmt(mostrados)+'</b> '+bolas(j,b.fortes)+'</div>';});
+h+='<button class="bcop" onclick="copiarJogos('+idx+')">COPIAR BLOCO ('+b.jogos.length+' JOGOS)</button>';});
+
+if(total>mostrados){
+h+='<button class="bmais" onclick="verMais()">MOSTRAR MAIS ('+(total-mostrados)+' restantes)</button>';}
+document.getElementById('saida').innerHTML=h;}
+
 function limpar(){
-blocosGerados=[];ultimaProva=null;
+blocosGerados=[];ultimoAna=null;
 document.getElementById('saida').innerHTML='';
-document.getElementById('acoes').style.display='none';
-document.getElementById('btnProva').style.display='none';
-document.getElementById('prova').style.display='none';}
-function conferir(){
-var res=[];
-(document.getElementById('resultado').value.match(/\d+/g)||[])
-.map(Number).forEach(function(n){
-if(n>=1&&n<=25&&res.indexOf(n)<0)res.push(n);});
-var el=document.getElementById('confSaida');
-if(res.length!==15){el.innerHTML=
-'<span style="color:#f87171">Digite 15 dezenas.</span>';return;}
-if(!blocosGerados.length){el.innerHTML=
-'<span style="color:#f87171">Gere os jogos primeiro.</span>';return;}
-var mr=toMask(res),cont={},melhor=0,prem=0,total=0;
-blocosGerados.forEach(function(b){b.jogos.forEach(function(j){
-var p=pop(toMask(j)&mr);
-cont[p]=(cont[p]||0)+1;total++;
-if(p>melhor)melhor=p;if(p>=11)prem++;});});
-var linhas=Object.keys(cont).map(Number)
-.sort(function(a,b){return b-a;})
-.map(function(p){return p+' pts: '+cont[p]+' jogo(s)';})
-.join(' | ');
-el.innerHTML='<b style="color:#00e676">Melhor: '+melhor
-+' pontos</b> em '+total+' jogos, '+prem
-+' premiado(s) (11+).<br>'+linhas;}
-async function prova(){
-if(!blocosGerados.length)return;
-var btn=document.getElementById('btnProva');
-var el=document.getElementById('prova');
-el.style.display='';CANCELAR=false;
-btn.textContent='⏹ Parar prova';
-btn.onclick=function(){CANCELAR=true;};
-var jogs=[];
-blocosGerados.forEach(function(b){b.jogos.forEach(function(j){
-jogs.push(toMask(j));});});
-var N=100000,passo=5000,feitos=0;
-var com15=0,com14=0,com13=0,com12=0,com11=0,melhorSoma=0;
-while(feitos<N&&!CANCELAR){
-for(var s=0;s<passo;s++){
-var pool=TODOS.slice(),sorteio=[];
-for(var i=0;i<15;i++){
-var idx=Math.floor(Math.random()*pool.length);
-sorteio.push(pool.splice(idx,1)[0]);}
-var ms=toMask(sorteio),mel=0;
-for(var j=0;j<jogs.length;j++){
-var p=pop(jogs[j]&ms);if(p>mel)mel=p;}
-melhorSoma+=mel;
-if(mel===15)com15++;if(mel>=14)com14++;
-if(mel>=13)com13++;if(mel>=12)com12++;
-if(mel>=11)com11++;}
-feitos+=passo;
-el.innerHTML='<b>Prova rodando...</b> '
-+feitos.toLocaleString('pt-BR')+' / '
-+N.toLocaleString('pt-BR')+' sorteios';
-await new Promise(function(r){setTimeout(r,0);});}
-var tot=feitos||1;
-function pct(x){return(x/tot*100).toFixed(2)+'%';}
-function umEm(x){return x?('1 em '+Math.round(tot/x).toLocaleString('pt-BR')):'não saiu';}
-ultimaProva={n:tot,c15:com15,c14:com14};
-el.innerHTML='<b>🧪 PROVA ('+tot.toLocaleString('pt-BR')
-+' sorteios'+(CANCELAR?', interrompida':'')+')</b><br>'
-+'Pelo menos um <b>15</b>: '+pct(com15)+' ('+umEm(com15)+')<br>'
-+'Pelo menos um <b>14+</b>: '+pct(com14)+' ('+umEm(com14)+')<br>'
-+'Pelo menos um <b>13+</b>: '+pct(com13)+'<br>'
-+'Pelo menos um <b>12+</b>: '+pct(com12)+'<br>'
-+'Pelo menos um <b>11+</b>: '+pct(com11)+'<br>'
-+'Média do melhor jogo: '+(melhorSoma/tot).toFixed(2)+' pontos';
-btn.textContent='🧪 Rodar prova (100 mil sorteios)';
-btn.onclick=prova;}
+document.getElementById('simSaida').innerHTML='';}
+
+function simular(){
+var hist=lerHist();
+if(hist.length<21){
+document.getElementById('simSaida').innerHTML='<div class="box warn">Cole ou carregue pelo menos 21 concursos para rodar o teste cego.</div>';
+return;}
+var pts={11:0,12:0,13:0,14:0,15:0},totalJogos=0;
+for(var i=0;i<20;i++){
+var alvo=hist[i],baseTeste=hist.slice(i+1);
+var sim=montarSync(baseTeste,false,Math.min(QTD,30));
+sim.blocos.forEach(function(b){
+b.jogos.forEach(function(j){
+totalJogos++;
+var acertos=j.filter(function(n){return alvo.indexOf(n)>=0;}).length;
+if(pts[acertos]!==undefined)pts[acertos]++;});});}
+document.getElementById('simSaida').innerHTML=
+'<div class="box ok"><b>TESTE CEGO (20 concursos | '+totalJogos+' jogos):</b><br>'
++'15 pts: <b>'+pts[15]+'</b> | 14 pts: <b>'+pts[14]+'</b> | 13 pts: <b>'+pts[13]+'</b> | 12 pts: <b>'+pts[12]+'</b> | 11 pts: <b>'+pts[11]+'</b></div>';}
 </script>
 </body>
-</html>  
+</html>
