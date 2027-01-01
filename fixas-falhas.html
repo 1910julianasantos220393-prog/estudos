@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Melhores e Excluir</title>
+<title>Motor Estatístico - Lotofácil</title>
 <style>
-  body{font-family:Arial,sans-serif;background:#f3e8f7;margin:0;padding:12px;color:#222}
-  h1{font-size:21px;text-align:center;margin:6px 0 12px}
-  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;
-        box-shadow:0 2px 8px rgba(0,0,0,.12)}
-  .titulo{background:linear-gradient(90deg,#7b1fa2,#ab47bc);color:#fff;
-          border-radius:10px;padding:10px;font-weight:bold;text-align:center}
+  body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:12px;color:#333}
+  h1{font-size:20px;text-align:center;margin:6px 0 12px;color:#4a148c}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;
+        box-shadow:0 2px 5px rgba(0,0,0,.08)}
+  .titulo{background:linear-gradient(135deg,#4a148c,#7b1fa2);color:#fff;
+          border-radius:10px;padding:11px;font-weight:bold;text-align:center}
+  .previsao{background:linear-gradient(90deg,#1b5e20,#43a047);color:#fff;
+          border-radius:10px;padding:12px;font-weight:bold;text-align:center;
+          font-size:17px;margin-bottom:12px}
   .bolas{text-align:center;margin:12px 0}
   .bola{display:inline-flex;align-items:center;justify-content:center;
         width:40px;height:40px;border-radius:50%;margin:4px;
@@ -19,43 +22,50 @@
         box-shadow:0 3px 5px rgba(0,0,0,.3)}
   .bola.verde{background:radial-gradient(circle at 30% 30%,#66bb6a,#1b5e20)}
   .bola.vermelha{background:radial-gradient(circle at 30% 30%,#e57373,#b71c1c)}
-  .bola.apagada{background:radial-gradient(circle at 30% 30%,#b0bec5,#607d8b);
-        opacity:.55;box-shadow:none}
+  .bola.apagada{background:radial-gradient(circle at 30% 30%,#78909c,#37474f);
+        opacity:.5;box-shadow:none}
   .linha{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-  button{background:#8e24aa;color:#fff;border:0;border-radius:10px;
-         padding:11px 16px;font-weight:bold;cursor:pointer;font-size:15px}
-  button.gerar{background:#1b5e20;font-size:18px;padding:14px 34px}
-  button:disabled{opacity:.45}
-  input[type=number]{width:64px;padding:10px;border:2px solid #ce93d8;
+  button{background:#4a148c;color:#fff;border:0;border-radius:10px;
+         padding:12px 16px;font-weight:bold;cursor:pointer;font-size:15px}
+  button.atualizar{background:#1b5e20;font-size:17px;padding:15px 20px;width:100%}
+  button:disabled{opacity:.4}
+  input[type=number]{width:70px;padding:10px;border:2px solid #ce93d8;
         border-radius:10px;text-align:center;font-size:16px;font-weight:bold}
-  input[type=range]{width:100%;accent-color:#8e24aa;height:34px}
+  input[type=range]{width:100%;accent-color:#7b1fa2;height:34px}
   label{font-size:14px;font-weight:bold;text-align:center;display:block}
   .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .painel{background:#eceff1;border-radius:14px;padding:10px 4px;
         box-shadow:inset 0 0 0 2px #cfd8dc}
   .cab{border-radius:10px;color:#fff;text-align:center;padding:10px 4px;
        font-weight:bold;font-size:15px}
-  .cab.g{background:linear-gradient(90deg,#1b5e20,#43a047)}
-  .cab.r{background:linear-gradient(90deg,#b71c1c,#e53935)}
+  .cab.g{background:#2e7d32}
+  .cab.r{background:#c62828}
   .info{text-align:center;font-size:13px;color:#444;margin:10px 0 2px}
   #status{text-align:center;font-size:14px;color:#6a1b9a;font-weight:bold;min-height:20px}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-  th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #eee}
-  th{background:#f3e5f5}
-  tr.melhor{background:#e8f5e9;font-weight:bold}
+  .resumo{background:#ede7f6;border-radius:8px;padding:10px;margin-bottom:10px;
+          font-size:13px;font-weight:bold;color:#4a148c;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:8px 3px;text-align:center;border-bottom:1px solid #eee}
+  th{background:#f8f9fa;color:#4a148c}
+  .badge{padding:4px 7px;border-radius:4px;font-weight:bold;font-size:10px;color:#fff}
+  .badge-fixa{background:#2e7d32}
+  .badge-falha{background:#c62828}
+  .badge-neutro{background:#9e9e9e}
+  ul{font-size:12px;color:#555;padding-left:18px;line-height:1.6}
 </style>
 </head>
 <body>
-<h1>Melhores e Boas pra Excluir</h1>
+<h1>Motor Estatístico Rigoroso - Lotofácil</h1>
 
 <div class="card">
-  <div class="titulo" id="titulo">Lotofácil • carregando…</div>
+  <div class="titulo" id="titulo">Carregando…</div>
   <div class="bolas" id="resultado"></div>
   <div class="linha">
     <button id="anterior">◀ Anterior</button>
     <input id="numero" type="number" inputmode="numeric">
     <button id="proximo">Próximo ▶</button>
   </div>
+  <p class="info">O Próximo confere a previsão que tá na tela.</p>
 </div>
 
 <div class="card">
@@ -63,11 +73,11 @@
   <input type="range" id="qtdRange" min="1" max="24" value="22">
   <div class="linha">
     <input id="qtd" type="number" min="1" max="24" value="22">
-    <button class="gerar" id="gerar">GERAR</button>
   </div>
-  <p class="info" id="base"></p>
   <div id="status"></div>
 </div>
+
+<div class="previsao" id="cabPrevisao">Previsão</div>
 
 <div class="dois">
   <div class="painel">
@@ -85,19 +95,44 @@
 </div>
 
 <div class="card" style="margin-top:12px">
-  <div class="titulo">Nosso esquema × método de 1 janela</div>
-  <p class="info">Testa nos últimos 100 concursos, sem ver o resultado
-  de cada um, com a quantidade que você escolheu.</p>
-  <div class="linha"><button id="testar">Rodar teste de 100 concursos</button></div>
-  <div id="tabela"></div>
+  <button class="atualizar" id="atualizar">
+    Atualizar dezenas para o próximo concurso</button>
+  <p class="info" id="base"></p>
+</div>
+
+<div class="card">
+  <div class="resumo" id="resumo"></div>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr>
+      <th>Dezena</th><th>Freq. (%)</th><th>Seq. Atual</th>
+      <th>Atraso</th><th>Ciclo</th><th>Score</th><th>Status</th>
+    </tr></thead>
+    <tbody id="tabela"></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="card">
+  <b style="color:#4a148c">Lógica do motor</b>
+  <ul>
+    <li><strong>Peso Ciclo (+45 pts):</strong> dezenas ausentes no ciclo atual ganham prioridade máxima.</li>
+    <li><strong>Retorno Imediato (+30 pts):</strong> frequência acima de 60% que falhou só no último sorteio.</li>
+    <li><strong>Exaustão de Sequência:</strong> 5 ou mais saídas seguidas sofrem penalidade.</li>
+    <li><strong>Inércia Fria (-25 pts):</strong> baixa frequência com atraso prolongado perde força.</li>
+    <li><strong>Filtro Estrutural:</strong> as melhores respeitam o equilíbrio par/ímpar.</li>
+  </ul>
 </div>
 
 <script>
 const cache={};
-let atual=null,ultimo=null,ocupado=false;
+let ultimo=null, base=null;
+let previsaoPara=null, conferida=false;
+let selBoas=[], selExcluir=[];
+let ocupado=false;
 const $=id=>document.getElementById(id);
 const fmt=n=>String(n).padStart(2,'0');
-const HIST=100;
+const JANELA=30;   // concursos que o motor analisa
 
 async function buscar(n){
   if(cache[n]) return cache[n];
@@ -138,161 +173,174 @@ async function buscarUltimo(){
   }
   throw new Error('Não consegui buscar o último concurso');
 }
-function frequencia(hist,janela){
-  const f={}; for(let n=1;n<=25;n++) f[n]=0;
-  hist.slice(0,janela).forEach((dz,i)=>{
-    const peso=1-(i/(janela*2));
-    dz.forEach(n=>f[n]+=peso);
-  });
-  for(let n=1;n<=25;n++) f[n]/=janela;
-  return f;
-}
-function percentil(valores){
-  const ordem=Array.from({length:25},(_,i)=>i+1)
-    .sort((a,b)=>valores[a]-valores[b]);
-  const p={};
-  ordem.forEach((n,i)=>p[n]=i/24);
-  return p;
-}
-function notaRigida(hist){
-  const f5=frequencia(hist,5),f10=frequencia(hist,10),
-        f15=frequencia(hist,15),f20=frequencia(hist,20),
-        f30=frequencia(hist,30),f50=frequencia(hist,50),
-        f100=frequencia(hist,100);
-  const freq={},tend={},atra={},repe={},pare={};
-  for(let n=1;n<=25;n++){
-    freq[n]=0.22*f5[n]+0.20*f10[n]+0.16*f15[n]+0.14*f20[n]
-           +0.12*f30[n]+0.09*f50[n]+0.07*f100[n];
-    tend[n]=f10[n]-f50[n];
-    let a=30;
-    for(let i=0;i<hist.length;i++) if(hist[i].includes(n)){a=i;break;}
-    atra[n]=-Math.abs(Math.min(a,15)-2);
-    repe[n]=(hist[0].includes(n)?1:0)+(hist[1].includes(n)?0.5:0);
-    pare[n]=0;
+
+/* ===== MOTOR (o que você mandou) =====
+   concursos: do mais antigo pro mais recente */
+function faltantesDoCiclo(concursos){
+  let noCiclo=new Set();
+  for(const c of concursos){
+    c.forEach(d=>noCiclo.add(d));
+    if(noCiclo.size===25) noCiclo.clear();
   }
-  const juntos={};
-  hist.slice(0,50).forEach(dz=>{
-    dz.forEach(a=>dz.forEach(b=>{
-      if(a!==b) juntos[a+'-'+b]=(juntos[a+'-'+b]||0)+1;
-    }));
-  });
-  for(let n=1;n<=25;n++){
-    let soma=0;
-    for(let m=1;m<=25;m++) if(m!==n) soma+=(juntos[n+'-'+m]||0);
-    pare[n]=soma/24;
+  const faltam=[];
+  for(let i=1;i<=25;i++) if(!noCiclo.has(i)) faltam.push(i);
+  return faltam;
+}
+function rodarMotor(concursos,q){
+  const total=concursos.length;
+  const faltantes=faltantesDoCiclo(concursos);
+  const analise=[];
+  for(let d=1;d<=25;d++){
+    let aparicoes=0, seqAtual=0, atrasoAtual=0;
+    for(const c of concursos) if(c.includes(d)) aparicoes++;
+    for(let i=total-1;i>=0;i--){
+      if(concursos[i].includes(d)){
+        if(atrasoAtual===0) seqAtual++; else break;
+      }else{
+        if(seqAtual===0) atrasoAtual++; else break;
+      }
+    }
+    const freqPerc=(aparicoes/total)*100;
+    const faltaNoCiclo=faltantes.includes(d);
+    let score=50;
+    if(faltaNoCiclo) score+=45;
+    if(freqPerc>=60 && atrasoAtual===1) score+=30;
+    if(freqPerc>=65 && atrasoAtual===0 && seqAtual<=3) score+=15;
+    if(seqAtual>=5) score-=(seqAtual*8);
+    if(freqPerc<=40 && atrasoAtual>=2) score-=25;
+    if(freqPerc<=35) score-=15;
+    if(atrasoAtual===2 && freqPerc>=50) score+=12;
+    analise.push({dezena:d,freqPerc,seqAtual,atrasoAtual,
+                  faltaNoCiclo,isPar:d%2===0,score:Math.round(score)});
   }
-  const pF=percentil(freq),pT=percentil(tend),pA=percentil(atra),
-        pR=percentil(repe),pP=percentil(pare);
-  const nota={};
-  for(let n=1;n<=25;n++)
-    nota[n]=100*(0.45*pF[n]+0.15*pT[n]+0.15*pA[n]+0.10*pR[n]+0.15*pP[n]);
-  return nota;
+  const ordenadas=[...analise].sort((a,b)=>
+    b.score-a.score || b.freqPerc-a.freqPerc);
+  // melhores com filtro par/ímpar
+  const boas=[]; let pares=0;
+  const maxPares=Math.ceil(q*0.65), maxImpares=Math.ceil(q*0.65);
+  for(const item of ordenadas){
+    if(boas.length>=q) break;
+    if(item.isPar && pares>=maxPares) continue;
+    if(!item.isPar && (boas.length-pares)>=maxImpares) continue;
+    boas.push(item.dezena);
+    if(item.isPar) pares++;
+  }
+  for(const item of ordenadas){           // completa se o filtro travou
+    if(boas.length>=q) break;
+    if(!boas.includes(item.dezena)) boas.push(item.dezena);
+  }
+  const excluir=[...ordenadas].reverse().slice(0,q).map(i=>i.dezena);
+  return {analise,boas:boas.sort((a,b)=>a-b),
+          excluir:excluir.sort((a,b)=>a-b),faltantes};
 }
-function notaSimples(hist){ return frequencia(hist,15); }
-function ranking(nota){
-  return Array.from({length:25},(_,i)=>i+1).sort((a,b)=>nota[b]-nota[a]);
-}
+
 function quantidade(){
   let q=Math.max(1,Math.min(24,Number($('qtd').value)||22));
   $('qtd').value=q; $('qtdRange').value=q;
   $('qtdTexto').textContent=q;
   return q;
 }
-async function mostrar(n){
-  if(ocupado) return; ocupado=true;
-  $('status').textContent='Buscando concurso '+n+'…';
-  try{
-    const resultado=await buscar(n);
-    atual=n; $('numero').value=n;
-    $('titulo').textContent='Lotofácil • Concurso '+n;
-    $('resultado').innerHTML=[...resultado].sort((a,b)=>a-b)
-      .map(x=>`<span class="bola">${fmt(x)}</span>`).join('');
-    $('proximo').disabled=(ultimo&&n>=ultimo);
-    await calcular(resultado);
-    $('status').textContent='Pronto.';
-  }catch(e){$('status').textContent=e.message;}
-  ocupado=false;
+function desenharPaineis(resultado){
+  $('boas').innerHTML=selBoas.map(n=>{
+    const classe=(!resultado||resultado.includes(n))?'verde':'apagada';
+    return `<span class="bola ${classe}">${fmt(n)}</span>`;
+  }).join('');
+  $('excluir').innerHTML=selExcluir.map(n=>{
+    const classe=(!resultado||!resultado.includes(n))?'vermelha':'apagada';
+    return `<span class="bola ${classe}">${fmt(n)}</span>`;
+  }).join('');
+  if(resultado){
+    const acB=selBoas.filter(n=>resultado.includes(n)).length;
+    const acX=selExcluir.filter(n=>!resultado.includes(n)).length;
+    $('confBoas').textContent='Vieram '+acB+' de '+selBoas.length;
+    $('confExcluir').textContent='Ficaram fora '+acX+' de '+selExcluir.length;
+  }else{
+    $('confBoas').textContent='Aguardando o concurso '+previsaoPara;
+    $('confExcluir').textContent='Aguardando o concurso '+previsaoPara;
+  }
 }
-async function calcular(resultado){
+async function gerarPrevisao(){
   const q=quantidade();
-  $('status').textContent='Gerando com o esquema rígido…';
-  const lista=[]; for(let i=1;i<=HIST;i++) lista.push(atual-i);
+  previsaoPara=base+1; conferida=false;
+  $('status').textContent='Rodando o motor…';
+  const lista=[];
+  for(let n=base-JANELA+1;n<=base;n++) lista.push(n);
   await buscarVarios(lista);
-  const hist=lista.map(n=>cache[n]);
-  const ordem=ranking(notaRigida(hist));
-
-  // mesma quantidade pros dois lados
-  const boas=ordem.slice(0,q).sort((a,b)=>a-b);
-  const excluir=ordem.slice(25-q).sort((a,b)=>a-b);
-
-  // Melhores: veio = verde, não veio = apagada
-  $('boas').innerHTML=boas.map(n=>
-    `<span class="bola ${resultado.includes(n)?'verde':'apagada'}">${fmt(n)}</span>`
-  ).join('');
-  // Excluir: ficou fora = vermelha, veio = apagada
-  $('excluir').innerHTML=excluir.map(n=>
-    `<span class="bola ${resultado.includes(n)?'apagada':'vermelha'}">${fmt(n)}</span>`
-  ).join('');
-
+  const concursos=lista.map(n=>cache[n]);   // antigo -> recente
+  const {analise,boas,excluir,faltantes}=rodarMotor(concursos,q);
+  selBoas=boas; selExcluir=excluir;
+  const repetidas=cache[base].filter(d=>cache[base-1].includes(d)).length;
+  $('resumo').textContent=
+    'Concursos analisados: '+JANELA+' • Faltam p/ ciclo: '+
+    (faltantes.length?faltantes.map(fmt).join(', '):'nenhuma')+
+    ' • Repetidas do anterior: '+repetidas;
+  $('tabela').innerHTML=analise.map(item=>{
+    let badge='<span class="badge badge-neutro">NEUTRA</span>';
+    if(selBoas.includes(item.dezena))
+      badge='<span class="badge badge-fixa">MELHOR</span>';
+    else if(selExcluir.includes(item.dezena))
+      badge='<span class="badge badge-falha">EXCLUIR</span>';
+    return `<tr><td><strong>${fmt(item.dezena)}</strong></td>`+
+      `<td>${item.freqPerc.toFixed(1).replace('.',',')}%</td>`+
+      `<td>${item.seqAtual>0?item.seqAtual+'x':'-'}</td>`+
+      `<td>${item.atrasoAtual>0?item.atrasoAtual+' conc.':'Saiu'}</td>`+
+      `<td>${item.faltaNoCiclo
+        ?'<strong style="color:#d84315">Falta</strong>':'OK'}</td>`+
+      `<td><strong>${item.score}</strong></td><td>${badge}</td></tr>`;
+  }).join('');
+  $('cabPrevisao').textContent='Previsão para o concurso '+previsaoPara;
   $('infoBoas').textContent=q+' dezenas selecionadas • de '+q;
   $('infoExcluir').textContent=q+' dezenas selecionadas • de '+q;
-  const acB=boas.filter(n=>resultado.includes(n)).length;
-  const acX=excluir.filter(n=>!resultado.includes(n)).length;
-  $('confBoas').textContent='Vieram '+acB+' de '+q;
-  $('confExcluir').textContent='Ficaram fora '+acX+' de '+q;
+  desenharPaineis(null);
   $('base').textContent=
-    'Gerado só com os concursos anteriores ao '+atual+
-    ' • 7 janelas + tendência + atraso + repetição + pares';
+    'Motor rodado nos concursos '+(base-JANELA+1)+' a '+base;
+  $('atualizar').disabled=true;
+  $('proximo').disabled=(previsaoPara>ultimo);
+  $('status').textContent=previsaoPara>ultimo
+    ? 'Essas são as dezenas pro próximo concurso, que ainda não saiu.'
+    : 'Aperte Próximo pra conferir no concurso '+previsaoPara+'.';
 }
-async function testar(){
-  if(ocupado) return; ocupado=true; $('testar').disabled=true;
-  try{
-    const q=quantidade();
-    const fim=atual,inicio=atual-99,lista=[];
-    for(let n=inicio-HIST;n<=fim;n++) lista.push(n);
-    await buscarVarios(lista);
-    let rig={boas:0,excluir:0},sim={boas:0,excluir:0};
-    for(let c=inicio;c<=fim;c++){
-      const hist=[]; for(let i=1;i<=HIST;i++) hist.push(cache[c-i]);
-      const resultado=cache[c];
-      [[notaRigida(hist),rig],[notaSimples(hist),sim]].forEach(([nota,soma])=>{
-        const ordem=ranking(nota);
-        soma.boas+=ordem.slice(0,q)
-          .filter(n=>resultado.includes(n)).length;
-        soma.excluir+=ordem.slice(25-q)
-          .filter(n=>!resultado.includes(n)).length;
-      });
-    }
-    const espB=q*15/25, espX=q*10/25;
-    const linha=(nome,s,melhor)=>
-      `<tr class="${melhor?'melhor':''}"><td>${nome}</td>`+
-      `<td>${(s.boas/100).toFixed(2).replace('.',',')}</td>`+
-      `<td>${(s.excluir/100).toFixed(2).replace('.',',')}</td></tr>`;
-    $('tabela').innerHTML=
-      `<table><tr><th>Método</th><th>Melhores<br>(de ${q})</th>`+
-      `<th>Excluir<br>(de ${q})</th></tr>`+
-      linha('Nosso esquema rígido',rig,rig.boas+rig.excluir>=sim.boas+sim.excluir)+
-      linha('Método de 1 janela (15)',sim,sim.boas+sim.excluir>rig.boas+rig.excluir)+
-      `</table><p class="info">No chute: ${espB.toFixed(2).replace('.',',')} `+
-      `nas melhores e ${espX.toFixed(2).replace('.',',')} pra excluir. `+
-      `Concursos ${inicio} a ${fim}.</p>`;
-    $('status').textContent='Teste pronto.';
-  }catch(e){$('status').textContent=e.message;}
-  $('testar').disabled=false; ocupado=false;
+async function mostrarBase(n){
+  base=n; $('numero').value=n;
+  const resultado=await buscar(n);
+  $('titulo').textContent='Resultado do concurso '+n;
+  $('resultado').innerHTML=[...resultado].sort((a,b)=>a-b)
+    .map(x=>`<span class="bola">${fmt(x)}</span>`).join('');
+  await gerarPrevisao();
 }
-$('anterior').onclick=()=>mostrar(atual-1);
-$('proximo').onclick=()=>mostrar(atual+1);
-$('numero').onchange=()=>mostrar(Number($('numero').value));
-$('gerar').onclick=()=>mostrar(atual);
+async function conferirProximo(){
+  if(conferida||previsaoPara>ultimo) return;
+  const resultado=await buscar(previsaoPara);
+  base=previsaoPara; conferida=true;
+  $('numero').value=base;
+  $('titulo').textContent='Resultado do concurso '+base;
+  $('resultado').innerHTML=[...resultado].sort((a,b)=>a-b)
+    .map(x=>`<span class="bola">${fmt(x)}</span>`).join('');
+  $('cabPrevisao').textContent='Conferindo a previsão do concurso '+base;
+  desenharPaineis(resultado);
+  $('proximo').disabled=true;
+  $('atualizar').disabled=false;
+  $('status').textContent=
+    'As escuras falharam. Aperte Atualizar pra gerar pro concurso '+(base+1)+'.';
+}
+async function acao(fn){
+  if(ocupado) return; ocupado=true;
+  try{ await fn(); }catch(e){ $('status').textContent=e.message; }
+  ocupado=false;
+}
+$('anterior').onclick=()=>acao(()=>mostrarBase(base-1));
+$('proximo').onclick=()=>acao(conferirProximo);
+$('atualizar').onclick=()=>acao(gerarPrevisao);
+$('numero').onchange=()=>acao(()=>mostrarBase(
+  Math.max(100,Math.min(ultimo,Number($('numero').value)||ultimo))));
 $('qtdRange').oninput=()=>{$('qtd').value=$('qtdRange').value;quantidade();};
-$('qtdRange').onchange=()=>mostrar(atual);
-$('qtd').onchange=()=>mostrar(atual);
-$('testar').onclick=testar;
+$('qtdRange').onchange=()=>acao(gerarPrevisao);
+$('qtd').onchange=()=>acao(gerarPrevisao);
 quantidade();
-(async()=>{
-  try{ultimo=await buscarUltimo(); await mostrar(ultimo);}
-  catch(e){$('status').textContent=e.message;}
-})();
+acao(async()=>{
+  ultimo=await buscarUltimo();
+  await mostrarBase(ultimo);
+});
 </script>
 </body>
 </html>
