@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fixas e Falhas Pro</title>
+<title>Melhores e Excluir</title>
 <style>
-  body{font-family:Arial,sans-serif;background:#f3e8f7;margin:0;padding:14px;color:#222}
+  body{font-family:Arial,sans-serif;background:#f3e8f7;margin:0;padding:12px;color:#222}
   h1{font-size:21px;text-align:center;margin:6px 0 12px}
   .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;
         box-shadow:0 2px 8px rgba(0,0,0,.12)}
   .titulo{background:linear-gradient(90deg,#7b1fa2,#ab47bc);color:#fff;
           border-radius:10px;padding:10px;font-weight:bold;text-align:center}
-  .bolas{text-align:center;margin:14px 0}
+  .bolas{text-align:center;margin:12px 0}
   .bola{display:inline-flex;align-items:center;justify-content:center;
-        width:38px;height:38px;border-radius:50%;margin:3px;
+        width:40px;height:40px;border-radius:50%;margin:4px;
         background:radial-gradient(circle at 30% 30%,#ba68c8,#6a1b9a);
-        color:#fff;font-weight:bold;font-size:15px}
+        color:#fff;font-weight:bold;font-size:15px;
+        box-shadow:0 3px 5px rgba(0,0,0,.3)}
   .bola.verde{background:radial-gradient(circle at 30% 30%,#66bb6a,#1b5e20)}
   .bola.vermelha{background:radial-gradient(circle at 30% 30%,#e57373,#b71c1c)}
+  .bola.apagada{background:radial-gradient(circle at 30% 30%,#b0bec5,#607d8b);
+        opacity:.55;box-shadow:none}
   .linha{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
   button{background:#8e24aa;color:#fff;border:0;border-radius:10px;
          padding:11px 16px;font-weight:bold;cursor:pointer;font-size:15px}
@@ -28,20 +31,22 @@
   input[type=range]{width:100%;accent-color:#8e24aa;height:34px}
   label{font-size:14px;font-weight:bold;text-align:center;display:block}
   .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .cab{border-radius:10px;color:#fff;text-align:center;padding:9px;font-weight:bold}
+  .painel{background:#eceff1;border-radius:14px;padding:10px 4px;
+        box-shadow:inset 0 0 0 2px #cfd8dc}
+  .cab{border-radius:10px;color:#fff;text-align:center;padding:10px 4px;
+       font-weight:bold;font-size:15px}
   .cab.g{background:linear-gradient(90deg,#1b5e20,#43a047)}
   .cab.r{background:linear-gradient(90deg,#b71c1c,#e53935)}
-  .info{text-align:center;font-size:13px;color:#555;margin-top:8px}
+  .info{text-align:center;font-size:13px;color:#444;margin:10px 0 2px}
   #status{text-align:center;font-size:14px;color:#6a1b9a;font-weight:bold;min-height:20px}
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
   th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #eee}
   th{background:#f3e5f5}
   tr.melhor{background:#e8f5e9;font-weight:bold}
-  tr.fora{color:#b71c1c}
 </style>
 </head>
 <body>
-<h1>Fixas e Falhas Pro</h1>
+<h1>Melhores e Boas pra Excluir</h1>
 
 <div class="card">
   <div class="titulo" id="titulo">Lotofácil • carregando…</div>
@@ -54,8 +59,7 @@
 </div>
 
 <div class="card">
-  <label>Quantas dezenas você quer? <span id="qtdTexto">22</span> de 25
-  <span style="color:#b71c1c">(sobram <span id="falhasTexto">3</span> falhas)</span></label>
+  <label>Quantas dezenas? <span id="qtdTexto">22</span> pras duas</label>
   <input type="range" id="qtdRange" min="1" max="24" value="22">
   <div class="linha">
     <input id="qtd" type="number" min="1" max="24" value="22">
@@ -66,27 +70,24 @@
 </div>
 
 <div class="dois">
-  <div class="card">
-    <div class="cab g">★ Suas dezenas</div>
+  <div class="painel">
+    <div class="cab g">★ Melhores dezenas</div>
+    <p class="info" id="infoBoas"></p>
     <div class="bolas" id="boas"></div>
     <p class="info" id="confBoas"></p>
   </div>
-  <div class="card">
-    <div class="cab r">✕ Falhas</div>
-    <div class="bolas" id="falhas"></div>
-    <p class="info" id="confFalhas"></p>
+  <div class="painel">
+    <div class="cab r">✕ Boas pra excluir</div>
+    <p class="info" id="infoExcluir"></p>
+    <div class="bolas" id="excluir"></div>
+    <p class="info" id="confExcluir"></p>
   </div>
 </div>
 
-<div class="card">
-  <div class="titulo">Ranking completo das 25</div>
-  <div id="ranking"></div>
-</div>
-
-<div class="card">
+<div class="card" style="margin-top:12px">
   <div class="titulo">Nosso esquema × método de 1 janela</div>
   <p class="info">Testa nos últimos 100 concursos, sem ver o resultado
-  de cada um, com a quantidade de dezenas que você escolheu.</p>
+  de cada um, com a quantidade que você escolheu.</p>
   <div class="linha"><button id="testar">Rodar teste de 100 concursos</button></div>
   <div id="tabela"></div>
 </div>
@@ -191,13 +192,10 @@ function notaSimples(hist){ return frequencia(hist,15); }
 function ranking(nota){
   return Array.from({length:25},(_,i)=>i+1).sort((a,b)=>nota[b]-nota[a]);
 }
-function desenhar(el,dz,classe){
-  el.innerHTML=dz.map(n=>`<span class="bola ${classe}">${fmt(n)}</span>`).join('');
-}
 function quantidade(){
   let q=Math.max(1,Math.min(24,Number($('qtd').value)||22));
   $('qtd').value=q; $('qtdRange').value=q;
-  $('qtdTexto').textContent=q; $('falhasTexto').textContent=25-q;
+  $('qtdTexto').textContent=q;
   return q;
 }
 async function mostrar(n){
@@ -207,39 +205,44 @@ async function mostrar(n){
     const resultado=await buscar(n);
     atual=n; $('numero').value=n;
     $('titulo').textContent='Lotofácil • Concurso '+n;
-    desenhar($('resultado'),[...resultado].sort((a,b)=>a-b),'');
+    $('resultado').innerHTML=[...resultado].sort((a,b)=>a-b)
+      .map(x=>`<span class="bola">${fmt(x)}</span>`).join('');
     $('proximo').disabled=(ultimo&&n>=ultimo);
     await calcular(resultado);
     $('status').textContent='Pronto.';
   }catch(e){$('status').textContent=e.message;}
   ocupado=false;
 }
-async function calcular(resultadoAtual){
+async function calcular(resultado){
   const q=quantidade();
   $('status').textContent='Gerando com o esquema rígido…';
   const lista=[]; for(let i=1;i<=HIST;i++) lista.push(atual-i);
   await buscarVarios(lista);
   const hist=lista.map(n=>cache[n]);
-  const nota=notaRigida(hist);
-  const ordem=ranking(nota);
+  const ordem=ranking(notaRigida(hist));
+
+  // mesma quantidade pros dois lados
   const boas=ordem.slice(0,q).sort((a,b)=>a-b);
-  const falhas=ordem.slice(q).sort((a,b)=>a-b);
-  desenhar($('boas'),boas,'verde');
-  desenhar($('falhas'),falhas,'vermelha');
+  const excluir=ordem.slice(25-q).sort((a,b)=>a-b);
+
+  // Melhores: veio = verde, não veio = apagada
+  $('boas').innerHTML=boas.map(n=>
+    `<span class="bola ${resultado.includes(n)?'verde':'apagada'}">${fmt(n)}</span>`
+  ).join('');
+  // Excluir: ficou fora = vermelha, veio = apagada
+  $('excluir').innerHTML=excluir.map(n=>
+    `<span class="bola ${resultado.includes(n)?'apagada':'vermelha'}">${fmt(n)}</span>`
+  ).join('');
+
+  $('infoBoas').textContent=q+' dezenas selecionadas • de '+q;
+  $('infoExcluir').textContent=q+' dezenas selecionadas • de '+q;
+  const acB=boas.filter(n=>resultado.includes(n)).length;
+  const acX=excluir.filter(n=>!resultado.includes(n)).length;
+  $('confBoas').textContent='Vieram '+acB+' de '+q;
+  $('confExcluir').textContent='Ficaram fora '+acX+' de '+q;
   $('base').textContent=
-    `${q} dezenas e ${25-q} falhas • 7 janelas + tendência + atraso `+
-    `+ repetição + pares, anteriores ao concurso ${atual}`;
-  const acB=boas.filter(n=>resultadoAtual.includes(n)).length;
-  const acX=falhas.filter(n=>!resultadoAtual.includes(n)).length;
-  $('confBoas').textContent=`No concurso ${atual}: ${acB} de ${q} saíram`;
-  $('confFalhas').textContent=
-    `No concurso ${atual}: ${acX} de ${25-q} ficaram fora`;
-  $('ranking').innerHTML=
-    '<table><tr><th>Posição</th><th>Dezena</th><th>Nota</th><th>Situação</th></tr>'+
-    ordem.map((n,i)=>
-      `<tr class="${i>=q?'fora':''}"><td>${i+1}º</td><td><b>${fmt(n)}</b></td>`+
-      `<td>${nota[n].toFixed(1).replace('.',',')}</td>`+
-      `<td>${i<q?'Dentro':'Falha'}</td></tr>`).join('')+'</table>';
+    'Gerado só com os concursos anteriores ao '+atual+
+    ' • 7 janelas + tendência + atraso + repetição + pares';
 }
 async function testar(){
   if(ocupado) return; ocupado=true; $('testar').disabled=true;
@@ -248,7 +251,7 @@ async function testar(){
     const fim=atual,inicio=atual-99,lista=[];
     for(let n=inicio-HIST;n<=fim;n++) lista.push(n);
     await buscarVarios(lista);
-    let rig={boas:0,falhas:0},sim={boas:0,falhas:0};
+    let rig={boas:0,excluir:0},sim={boas:0,excluir:0};
     for(let c=inicio;c<=fim;c++){
       const hist=[]; for(let i=1;i<=HIST;i++) hist.push(cache[c-i]);
       const resultado=cache[c];
@@ -256,24 +259,22 @@ async function testar(){
         const ordem=ranking(nota);
         soma.boas+=ordem.slice(0,q)
           .filter(n=>resultado.includes(n)).length;
-        soma.falhas+=ordem.slice(q)
+        soma.excluir+=ordem.slice(25-q)
           .filter(n=>!resultado.includes(n)).length;
       });
     }
-    const espBoas=q*15/25, espFalhas=(25-q)*10/25;
+    const espB=q*15/25, espX=q*10/25;
     const linha=(nome,s,melhor)=>
       `<tr class="${melhor?'melhor':''}"><td>${nome}</td>`+
       `<td>${(s.boas/100).toFixed(2).replace('.',',')}</td>`+
-      `<td>${(s.falhas/100).toFixed(2).replace('.',',')}</td>`+
-      `<td>${((s.boas+s.falhas)/100).toFixed(2).replace('.',',')}</td></tr>`;
+      `<td>${(s.excluir/100).toFixed(2).replace('.',',')}</td></tr>`;
     $('tabela').innerHTML=
-      `<table><tr><th>Método</th><th>Dezenas<br>(de ${q})</th>`+
-      `<th>Falhas<br>(de ${25-q})</th><th>Total<br>(de 25)</th></tr>`+
-      linha('Nosso esquema rígido',rig,rig.boas+rig.falhas>=sim.boas+sim.falhas)+
-      linha('Método de 1 janela (15)',sim,sim.boas+sim.falhas>rig.boas+rig.falhas)+
-      `</table><p class="info">No chute: ${espBoas.toFixed(2).replace('.',',')} `+
-      `dezenas, ${espFalhas.toFixed(2).replace('.',',')} falhas, `+
-      `${(espBoas+espFalhas).toFixed(2).replace('.',',')} no total. `+
+      `<table><tr><th>Método</th><th>Melhores<br>(de ${q})</th>`+
+      `<th>Excluir<br>(de ${q})</th></tr>`+
+      linha('Nosso esquema rígido',rig,rig.boas+rig.excluir>=sim.boas+sim.excluir)+
+      linha('Método de 1 janela (15)',sim,sim.boas+sim.excluir>rig.boas+rig.excluir)+
+      `</table><p class="info">No chute: ${espB.toFixed(2).replace('.',',')} `+
+      `nas melhores e ${espX.toFixed(2).replace('.',',')} pra excluir. `+
       `Concursos ${inicio} a ${fim}.</p>`;
     $('status').textContent='Teste pronto.';
   }catch(e){$('status').textContent=e.message;}
