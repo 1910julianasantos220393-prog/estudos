@@ -1,173 +1,435 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AnalysisView from "./components/AnalysisView";
-import Config from "./components/Config";
-import Games from "./components/Games";
-import { Backtest, Checker } from "./components/Tools";
-import { Btn } from "./components/ui";
-import { analyze } from "./engine/analysis";
-import { STRATEGIES } from "./engine/strategies";
-import type { BacktestResult, GenResult, Settings } from "./engine/types";
-import { fetchHistory, load, loadHistory, loadSettings, parseHistory, store, type HistState } from "./lib/data";
-import { useWorker } from "./lib/useWorker";
-import { cn } from "./utils/cn";
-
-const TABS = ["Jogos", "Análise", "Teste cego", "Conferir"] as const;
-type Saved = GenResult & { cost: number; prize: number };
-type Tested = BacktestResult & { cost: number; prize: number; label: string };
-
-export default function App() {
-  const [cfg, setCfg] = useState<Settings>(loadSettings);
-  const [hist, setHist] = useState<HistState>(loadHistory);
-  const [result, setResult] = useState<Saved | null>(() => load<Saved | null>("lf10_games", null));
-  const [tested, setTested] = useState<Tested | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Jogos");
-  const [syncing, setSyncing] = useState(false);
-
-  const { running, error, run, cancel } = useWorker();
-  const resultsRef = useRef<HTMLDivElement>(null);
-  const histRef = useRef(hist);
-  histRef.current = hist;
-
-  // Trava síncrona para evitar múltiplas chamadas simultâneas de sync
-  const syncingRef = useRef(false);
-
-  const set = useCallback((p: Partial<Settings>) => setCfg((c) => ({ ...c, ...p })), []);
-
-  useEffect(() => store("lf10_cfg", cfg), [cfg]);
-
-  // Debounce de 400ms para evitar travamentos no localStorage ao digitar textos longos
-  useEffect(() => {
-    const id = setTimeout(() => store("lf10_hist", hist), 400);
-    return () => clearTimeout(id);
-  }, [hist]);
-
-  const { draws, invalid } = useMemo(() => parseHistory(hist.text), [hist.text]);
-  const analysis = useMemo(() => analyze(draws, cfg.base), [draws, cfg.base]);
-
-  const sync = useCallback(async () => {
-    if (syncingRef.current) return;
-    syncingRef.current = true;
-    setSyncing(true);
-
-    const before = histRef.current.text;
-    try {
-      const fresh = await fetchHistory();
-      // não sobrescreve o que foi digitado enquanto a busca rodava
-      if (histRef.current.text === before) setHist(fresh);
-    } catch {
-      setHist((h) => ({
-        ...h,
-        info: h.text.trim() ? "Sem conexão: usando a base salva." : "Sem acesso aos resultados: cole os concursos abaixo.",
-      }));
-    } finally {
-      syncingRef.current = false;
-      setSyncing(false);
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lotofácil Pro 10</title>
+  <script src="https://tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#09090f",
+            panel: "#12131f",
+            line: "#23253a",
+            gold: "#f5b82e",
+          }
+        }
+      }
     }
-  }, []);
+  </script>
+</head>
+<body class="bg-ink text-slate-100 antialiased selection:bg-violet-600 selection:text-white">
+  <div id="app" class="mx-auto max-w-6xl px-3 pt-4 pb-28">
+    <header class="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Lotofácil <span class="text-gold">Pro 10</span>
+        </h1>
+        <p class="text-sm text-slate-400">Jogos realmente diferentes, filtros estatísticos e conferência rápida.</p>
+      </div>
+    </header>
 
-  useEffect(() => {
-    if (!histRef.current.manual) sync();
-  }, [sync]);
+    <main class="grid items-start gap-4 lg:grid-cols-[380px_1fr]">
+      <!-- PAINEL DE CONFIGURAÇÃO -->
+      <section class="space-y-4 rounded-2xl border border-line bg-panel p-4">
+        <h2 class="text-base font-bold text-white">Configuração dos Jogos</h2>
 
-  const showResults = useCallback(() => {
-    requestAnimationFrame(() => {
-      resultsRef.current?.scrollIntoView({ behavior: "smooth" });
-    });
-  }, []);
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Dezenas por jogo</label>
+            <select id="cfg-k" class="w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white">
+              <option value="15" selected>15 dezenas</option>
+              <option value="16">16 dezenas</option>
+              <option value="17">17 dezenas</option>
+              <option value="18">18 dezenas</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Quantidade de jogos</label>
+            <input id="cfg-qty" type="number" min="1" max="50" value="6"
+              class="w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
 
-  const generate = () => {
-    setTab("Jogos");
-    run<GenResult>({ type: "generate", cfg, history: draws, seed: (Math.random() * 2 ** 32) >>> 0 }, (r) => {
-      const saved = { ...r, cost: cfg.cost, prize: cfg.prize };
-      setResult(saved);
-      store("lf10_games", saved);
-      showResults();
-    });
-  };
-
-  const test = (rounds: number) => {
-    const label = STRATEGIES.find((s) => s.id === cfg.strategy)?.name ?? "Estratégia";
-    run<BacktestResult>({ type: "backtest", cfg, history: draws, rounds }, (r) =>
-      setTested({ ...r, cost: cfg.cost, prize: cfg.prize, label: `${label}, ${cfg.k} dezenas` }),
-    );
-  };
-
-  return (
-    <div className="mx-auto max-w-6xl px-3 pt-4 pb-28">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Lotofácil <span className="text-gold">Pro 10</span>
-          </h1>
-          <p className="text-sm text-slate-400">Jogos realmente diferentes, filtros estatísticos e prova exata de cobertura.</p>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Estratégia</label>
+          <select id="cfg-strategy" class="w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white">
+            <option value="diversified">Diversificação máxima (baixa repetição entre jogos)</option>
+            <option value="balanced">Equilíbrio clássico (7-8 ímpares, soma 175-215)</option>
+            <option value="hot">Tendência recentes (prioriza dezenas mais frequentes)</option>
+            <option value="random">Aleatório puro</option>
+          </select>
         </div>
-      </header>
 
-      <main className="grid items-start gap-4 lg:grid-cols-[400px_1fr]">
-        <Config cfg={cfg} set={set} hist={hist} setHist={setHist} valid={draws.length} invalid={invalid} syncing={syncing} onSync={sync} />
-
-        <div ref={resultsRef} className="min-w-0 scroll-mt-3 space-y-3">
-          <nav role="tablist" aria-label="Seções de resultados" className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-panel p-1">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={cn("rounded-xl py-2 text-sm font-bold", tab === t ? "bg-violet-600 text-white" : "text-slate-400 hover:text-white")}
-              >
-                {t}
-              </button>
-            ))}
-          </nav>
-
-          {error && <p role="alert" className="rounded-xl border border-rose-500 bg-rose-950 p-3 text-sm">{error}</p>}
-
-          {tab === "Jogos" && (
-            <Games
-              key={result?.createdAt ?? 0}
-              result={result}
-              cost={result?.cost ?? cfg.cost}
-              prize={result?.prize ?? cfg.prize}
-              onClear={() => {
-                setResult(null);
-                store("lf10_games", null);
-              }}
-            />
-          )}
-          {tab === "Análise" && <AnalysisView a={analysis} />}
-          {tab === "Teste cego" && <Backtest data={tested} cfg={cfg} available={draws.length} busy={!!running} onRun={test} />}
-          {tab === "Conferir" && <Checker result={result} latest={draws[0] ?? null} />}
-
-          <p className="px-1 text-xs text-slate-500">
-            Os sorteios são aleatórios: o app organiza e diversifica jogos, mas não prevê resultados. Aposte só o que pode perder. Maiores de 18 anos.
-          </p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Custo da aposta (R$)</label>
+            <input id="cfg-cost" type="number" step="0.5" value="3.00"
+              class="w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-400">Filtro Ímpares (min-máx)</label>
+            <select id="cfg-odds" class="w-full rounded-xl border border-line bg-ink px-3 py-2 text-sm text-white">
+              <option value="any">Qualquer</option>
+              <option value="6-9" selected>6 a 9 ímpares</option>
+              <option value="7-8">7 a 8 ímpares</option>
+            </select>
+          </div>
         </div>
-      </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ink/95 p-3 backdrop-blur">
-        <div className="mx-auto max-w-xl">
-          {running ? (
-            <div className="flex items-center gap-2">
-              <div className="flex-1" role="progressbar" aria-valuenow={running.pct} aria-valuemin={0} aria-valuemax={100}>
-                <div className="mb-1 flex justify-between text-xs text-slate-300">
-                  <span>{running.label}</span>
-                  <span>{running.pct}%</span>
-                </div>
-                <div className="h-3 overflow-hidden rounded-full bg-panel">
-                  <div className="h-full bg-gold transition-all" style={{ width: `${running.pct}%` }} />
-                </div>
-              </div>
-              <Btn variant="danger" onClick={cancel}>Cancelar</Btn>
-            </div>
-          ) : (
-            <Btn variant="gold" className="w-full py-3.5 text-lg font-extrabold" onClick={generate}>
-              Gerar {cfg.qty} jogos de {cfg.k} dezenas
-            </Btn>
-          )}
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-400">Base de concursos anteriores (opcional)</label>
+            <span id="hist-count" class="text-xs text-emerald-400">0 concursos válidos</span>
+          </div>
+          <textarea id="hist-text" rows="4" placeholder="Cole resultados aqui (ex: 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15) — um concurso por linha"
+            class="w-full rounded-xl border border-line bg-ink p-2.5 font-mono text-xs text-slate-200 placeholder:text-slate-600"></textarea>
         </div>
+      </section>
+
+      <!-- ÁREA DE RESULTADOS -->
+      <div id="results-area" class="min-w-0 space-y-3">
+        <nav role="tablist" class="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-panel p-1">
+          <button type="button" data-tab="jogos" class="tab-btn rounded-xl bg-violet-600 py-2 text-sm font-bold text-white">Jogos</button>
+          <button type="button" data-tab="analise" class="tab-btn rounded-xl py-2 text-sm font-bold text-slate-400 hover:text-white">Análise</button>
+          <button type="button" data-tab="conferir" class="tab-btn rounded-xl py-2 text-sm font-bold text-slate-400 hover:text-white">Conferir</button>
+        </nav>
+
+        <!-- ABA JOGOS -->
+        <div id="panel-jogos" class="space-y-3">
+          <div class="rounded-2xl border border-line bg-panel p-6 text-center text-sm text-slate-400">
+            Clique no botão dourado abaixo para gerar seus jogos.
+          </div>
+        </div>
+
+        <!-- ABA ANÁLISE -->
+        <div id="panel-analise" class="hidden space-y-3"></div>
+
+        <!-- ABA CONFERIR -->
+        <div id="panel-conferir" class="hidden space-y-3 rounded-2xl border border-line bg-panel p-4">
+          <h3 class="text-sm font-bold text-white">Conferir jogos gerados</h3>
+          <p class="text-xs text-slate-400">Digite as 15 dezenas sorteadas separadas por espaço ou vírgula:</p>
+          <div class="flex gap-2">
+            <input id="check-input" type="text" placeholder="Ex: 01 03 04 05 07 09 10 12 14 15 18 20 21 23 25"
+              class="flex-1 rounded-xl border border-line bg-ink px-3 py-2 font-mono text-sm text-white" />
+            <button id="check-btn" type="button" class="rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-500">
+              Conferir
+            </button>
+          </div>
+          <div id="check-output" class="space-y-2 pt-2"></div>
+        </div>
+
+        <p class="px-1 text-xs text-slate-500">
+          Os sorteios são aleatórios: o app organiza e diversifica jogos, mas não prevê resultados. Aposte só o que pode perder. Maiores de 18 anos.
+        </p>
+      </div>
+    </main>
+
+    <!-- BARRA INFERIOR FIXA -->
+    <div class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ink/95 p-3 backdrop-blur">
+      <div class="mx-auto max-w-xl">
+        <button id="btn-generate" type="button"
+          class="w-full rounded-xl bg-gold py-3.5 text-lg font-extrabold text-ink shadow-lg transition hover:brightness-110 active:scale-[0.99]">
+          Gerar 6 jogos de 15 dezenas
+        </button>
       </div>
     </div>
-  );
-}
+  </div>
+
+  <script>
+    const ALL_NUMS = Array.from({ length: 25 }, (_, i) => i + 1);
+    const STORAGE_KEY = "lf10_standalone_v1";
+
+    let state = {
+      games: [],
+      draws: [],
+      tab: "jogos"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function parseDraws(text) {
+      const lines = text.split(/\r?\n/);
+      const draws = [];
+      for (const line of lines) {
+        const nums = [...new Set((line.match(/\b([1-9]|1\d|2[0-5])\b/g) || []).map(Number))].sort((a, b) => a - b);
+        if (nums.length >= 15) draws.push(nums.slice(0, 15));
+      }
+      return draws;
+    }
+
+    function getFrequencies(draws) {
+      const freq = new Array(26).fill(0);
+      for (const d of draws) {
+        for (const n of d) freq[n]++;
+      }
+      return freq;
+    }
+
+    function overlapCount(a, b) {
+      const setB = new Set(b);
+      let count = 0;
+      for (const x of a) if (setB.has(x)) count++;
+      return count;
+    }
+
+    function passesFilters(game, strategy, oddsRule) {
+      const odds = game.filter((n) => n % 2 === 1).length;
+      const sum = game.reduce((acc, n) => acc + n, 0);
+
+      if (oddsRule === "6-9" && (odds < 6 || odds > 9)) return false;
+      if (oddsRule === "7-8" && (odds < 7 || odds > 8)) return false;
+
+      if (strategy === "balanced" && game.length === 15) {
+        if (odds < 7 || odds > 8) return false;
+        if (sum < 175 || sum > 215) return false;
+      }
+      return true;
+    }
+
+    function pickWeighted(k, weights) {
+      const pool = ALL_NUMS.map((n) => ({ n, w: weights[n] || 1 }));
+      const chosen = [];
+      while (chosen.length < k && pool.length > 0) {
+        const total = pool.reduce((s, item) => s + item.w, 0);
+        let r = Math.random() * total;
+        let idx = 0;
+        for (let i = 0; i < pool.length; i++) {
+          r -= pool[i].w;
+          if (r <= 0) { idx = i; break; }
+        }
+        chosen.push(pool[idx].n);
+        pool.splice(idx, 1);
+      }
+      return chosen.sort((a, b) => a - b);
+    }
+
+    function generateGames() {
+      const k = Number($("cfg-k").value);
+      const qty = Math.min(50, Math.max(1, Number($("cfg-qty").value) || 1));
+      const strategy = $("cfg-strategy").value;
+      const oddsRule = $("cfg-odds").value;
+      const freq = getFrequencies(state.draws);
+
+      const weights = new Array(26).fill(1);
+      if (strategy === "hot" && state.draws.length > 0) {
+        for (let n = 1; n <= 25; n++) weights[n] = 1 + freq[n] * 2;
+      }
+
+      const generated = [];
+      let attempts = 0;
+      const maxAttempts = qty * 400;
+
+      while (generated.length < qty && attempts < maxAttempts) {
+        attempts++;
+        const candidate = pickWeighted(k, weights);
+        if (!passesFilters(candidate, strategy, oddsRule)) continue;
+
+        if (strategy === "diversified" && generated.length > 0) {
+          const maxAllowedOverlap = Math.floor(k * 0.68);
+          const tooSimilar = generated.some((g) => overlapCount(g, candidate) > maxAllowedOverlap);
+          if (tooSimilar && attempts < maxAttempts * 0.8) continue;
+        }
+
+        const key = candidate.join("-");
+        if (!generated.some((g) => g.join("-") === key)) {
+          generated.push(candidate);
+        }
+      }
+
+      state.games = generated;
+      saveState();
+      switchTab("jogos");
+      renderGames();
+      renderAnalysis();
+      $("results-area").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderGames() {
+      const container = $("panel-jogos");
+      const cost = Number($("cfg-cost").value) || 3;
+
+      if (!state.games.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-line bg-panel p-6 text-center text-sm text-slate-400">Nenhum jogo gerado ainda.</div>`;
+        return;
+      }
+
+      const totalCost = (state.games.length * cost).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+      let html = `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-panel p-3 text-xs">
+          <span><strong class="text-white">${state.games.length}</strong> jogos gerados • Investimento: <strong class="text-gold">${totalCost}</strong></span>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyGames()" class="rounded-lg bg-violet-600 px-3 py-1.5 font-bold text-white hover:bg-violet-500">Copiar todos</button>
+            <button type="button" onclick="clearGames()" class="rounded-lg border border-line px-3 py-1.5 font-semibold text-slate-300 hover:text-white">Limpar</button>
+          </div>
+        </div>
+      `;
+
+      state.games.forEach((g, i) => {
+        const odds = g.filter((n) => n % 2 === 1).length;
+        const sum = g.reduce((a, b) => a + b, 0);
+        const balls = g.map((n) =>
+          `<span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-violet-600/20 border border-violet-500/40 font-mono text-xs font-bold text-white">${pad(n)}</span>`
+        ).join("");
+
+        html += `
+          <div class="rounded-2xl border border-line bg-panel p-3">
+            <div class="mb-2 flex items-center justify-between text-xs text-slate-400">
+              <span class="font-bold text-white">Jogo ${pad(i + 1)}</span>
+              <span>${odds} ímpares / ${g.length - odds} pares • Soma: ${sum}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${balls}</div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderAnalysis() {
+      const container = $("panel-analise");
+      const source = state.draws.length ? state.draws : state.games;
+      const label = state.draws.length
+        ? `Frequência nos ${state.draws.length} concursos carregados`
+        : state.games.length
+          ? `Distribuição nos ${state.games.length} jogos gerados`
+          : "Gere jogos ou cole resultados anteriores para ver a análise estatística.";
+
+      if (!source.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-line bg-panel p-6 text-center text-sm text-slate-400">${label}</div>`;
+        return;
+      }
+
+      const freq = getFrequencies(source);
+      const max = Math.max(...freq.slice(1), 1);
+
+      const bars = ALL_NUMS.map((n) => {
+        const pct = Math.round((freq[n] / max) * 100);
+        return `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-6 font-mono font-bold text-gold">${pad(n)}</span>
+            <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-ink">
+              <div class="h-full bg-violet-500" style="width:${pct}%"></div>
+            </div>
+            <span class="w-8 text-right font-mono text-slate-400">${freq[n]}x</span>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="rounded-2xl border border-line bg-panel p-4 space-y-2">
+          <h3 class="text-sm font-bold text-white">${label}</h3>
+          <div class="grid gap-1.5 sm:grid-cols-2 pt-2">${bars}</div>
+        </div>
+      `;
+    }
+
+    function checkResults() {
+      const out = $("check-output");
+      const drawn = [...new Set(($("check-input").value.match(/\b([1-9]|1\d|2[0-5])\b/g) || []).map(Number))];
+
+      if (drawn.length !== 15) {
+        out.innerHTML = `<p class="text-xs text-rose-400">Informe exatamente 15 dezenas válidas (de 01 a 25). Você informou ${drawn.length}.</p>`;
+        return;
+      }
+      if (!state.games.length) {
+        out.innerHTML = `<p class="text-xs text-amber-400">Gere seus jogos primeiro para poder conferir.</p>`;
+        return;
+      }
+
+      const drawnSet = new Set(drawn);
+      out.innerHTML = state.games.map((g, idx) => {
+        const hits = g.filter((n) => drawnSet.has(n)).length;
+        const badge = hits >= 11
+          ? `<span class="rounded-lg bg-emerald-500/20 px-2 py-0.5 font-bold text-emerald-300">${hits} acertos (Premiado!)</span>`
+          : `<span class="text-slate-400">${hits} acertos</span>`;
+        return `
+          <div class="flex items-center justify-between rounded-xl border border-line bg-ink px-3 py-2 text-xs">
+            <span class="font-bold text-white">Jogo ${pad(idx + 1)}</span>
+            ${badge}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyGames() {
+      const text = state.games.map((g, i) => `Jogo ${pad(i + 1)}: ${g.map(pad).join(" ")}`).join("\n");
+      navigator.clipboard?.writeText(text);
+      alert("Jogos copiados para a área de transferência!");
+    }
+
+    function clearGames() {
+      state.games = [];
+      saveState();
+      renderGames();
+      renderAnalysis();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "tab-btn rounded-xl bg-violet-600 py-2 text-sm font-bold text-white"
+          : "tab-btn rounded-xl py-2 text-sm font-bold text-slate-400 hover:text-white";
+      });
+      $("panel-jogos").classList.toggle("hidden", tab !== "jogos");
+      $("panel-analise").classList.toggle("hidden", tab !== "analise");
+      $("panel-conferir").classList.toggle("hidden", tab !== "conferir");
+    }
+
+    function updateButtonLabel() {
+      const k = $("cfg-k").value;
+      const qty = $("cfg-qty").value || 1;
+      $("btn-generate").textContent = `Gerar ${qty} jogos de ${k} dezenas`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          games: state.games,
+          histText: $("hist-text").value
+        }));
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw) {
+          state.games = raw.games || [];
+          $("hist-text").value = raw.histText || "";
+          state.draws = parseDraws($("hist-text").value);
+          $("hist-count").textContent = `${state.draws.length} concursos válidos`;
+        }
+      } catch {}
+    }
+
+    $("cfg-k").addEventListener("change", updateButtonLabel);
+    $("cfg-qty").addEventListener("input", updateButtonLabel);
+    $("btn-generate").addEventListener("click", generateGames);
+    $("check-btn").addEventListener("click", checkResults);
+    $("hist-text").addEventListener("input", () => {
+      state.draws = parseDraws($("hist-text").value);
+      $("hist-count").textContent = `${state.draws.length} concursos válidos`;
+      saveState();
+      renderAnalysis();
+    });
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    loadState();
+    updateButtonLabel();
+    renderGames();
+    renderAnalysis();
+  </script>
+</body>
+</html>
