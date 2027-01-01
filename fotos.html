@@ -1,4 +1,8 @@
+# 1. Instala as bibliotecas necessárias
+!pip install -q torch torchvision diffusers transformers accelerate gradio opencv-python-headless basicsr realesrgan gfpgan
 
+# 2. Cria o arquivo completo do sistema (app.py)
+codigo_app = """
 import torch
 import cv2
 import numpy as np
@@ -9,14 +13,13 @@ from basicsr.archs.rrdbnet_arch import RRDBNet
 from realesrgan import RealESRGANer
 from gfpgan import GFPGANer
 
-# 1. Carrega o modelo de edição por texto (mantém identidade)
 device = "cuda" if torch.cuda.is_available() else "cpu"
+
 pipe = QwenImageEditPipeline.from_pretrained(
     "Qwen/Qwen-Image-Edit", 
     torch_dtype=torch.bfloat16 if device == "cuda" else torch.float32
 ).to(device)
 
-# 2. Configura o Upscaler 8K (Real-ESRGAN)
 rrdb_model = RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=23, num_grow_ch=32, scale=4)
 upsampler = RealESRGANer(
     scale=4,
@@ -26,7 +29,6 @@ upsampler = RealESRGANer(
     half=(device == "cuda")
 )
 
-# 3. Configura a Trava de Rosto (GFPGAN)
 face_enhancer = GFPGANer(
     model_path="https://github.com",
     upscale=4,
@@ -39,12 +41,10 @@ def editar_e_melhorar(foto_usuario, foto_referencia, comando_texto, ativar_8k):
     if foto_usuario is None:
         return None
     
-    # Prepara imagens
     imagens = [foto_usuario.convert("RGB")]
     if foto_referencia is not None:
         imagens.append(foto_referencia.convert("RGB"))
         
-    # Etapa 1: Edição por texto / referência
     if comando_texto and comando_texto.strip() != "":
         resultado_pil = pipe(
             image=imagens,
@@ -55,33 +55,27 @@ def editar_e_melhorar(foto_usuario, foto_referencia, comando_texto, ativar_8k):
     else:
         resultado_pil = imagens[0]
 
-    # Etapa 2: Restauração Facial + Upscale 8K
     if ativar_8k:
         img_cv = cv2.cvtColor(np.array(resultado_pil), cv2.COLOR_RGB2BGR)
         _, _, output_cv = face_enhancer.enhance(
             img_cv, has_aligned=False, only_center_face=False, paste_back=True
         )
-        resultado_final = Image.fromarray(cv2.cvtColor(output_cv, cv2.COLOR_BGR2RGB))
-        return resultado_final
+        return Image.fromarray(cv2.cvtColor(output_cv, cv2.COLOR_BGR2RGB))
     
     return resultado_pil
 
-# Interface visual otimizada para celular
 with gr.Blocks(theme=gr.themes.Soft()) as app:
     gr.Markdown("## 🎨 Estúdio Privado IA — Edição & 8K")
-    
     with gr.Row():
-        foto_principal = gr.Image(type="pil", label="1. Sua Foto Principal")
-        foto_extra = gr.Image(type="pil", label="2. Foto da Roupa/Referência (Opcional)")
-        
+        foto_principal = gr.Image(type="pil", label="1. Sua Foto")
+        foto_extra = gr.Image(type="pil", label="2. Foto da Roupa (Opcional)")
     prompt = gr.Textbox(
-        label="3. O que você deseja alterar? (Escreva em inglês para melhor resultado)",
-        placeholder="Ex: change background to Times Square New York at night / wear the shirt from image 2"
+        label="3. O que deseja mudar? (Em inglês funciona melhor)",
+        placeholder="Ex: change background to New York at night / wear the shirt from image 2"
     )
-    
     check_8k = gr.Checkbox(value=True, label="Ativar Qualidade 8K + Preservação Facial")
     botao = gr.Button("✨ Gerar Foto Privada", variant="primary")
-    saida = gr.Image(type="pil", label="Resultado Final (Toque para baixar)")
+    saida = gr.Image(type="pil", label="Resultado Final")
     
     botao.click(
         fn=editar_e_melhorar,
@@ -90,3 +84,10 @@ with gr.Blocks(theme=gr.themes.Soft()) as app:
     )
 
 app.launch(share=True)
+"""
+
+with open("app.py", "w") as f:
+    f.write(codigo_app)
+
+# 3. Inicia a tela visual para o seu celular
+!python app.py
