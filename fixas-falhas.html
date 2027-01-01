@@ -21,10 +21,12 @@
   .linha{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
   button{background:#8e24aa;color:#fff;border:0;border-radius:10px;
          padding:11px 16px;font-weight:bold;cursor:pointer;font-size:15px}
+  button.gerar{background:#1b5e20;font-size:18px;padding:14px 34px}
   button:disabled{opacity:.45}
-  input{width:64px;padding:10px;border:2px solid #ce93d8;border-radius:10px;
-        text-align:center;font-size:16px;font-weight:bold}
-  label{font-size:13px;font-weight:bold;text-align:center}
+  input[type=number]{width:64px;padding:10px;border:2px solid #ce93d8;
+        border-radius:10px;text-align:center;font-size:16px;font-weight:bold}
+  input[type=range]{width:100%;accent-color:#8e24aa;height:34px}
+  label{font-size:14px;font-weight:bold;text-align:center}
   .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .cab{border-radius:10px;color:#fff;text-align:center;padding:9px;font-weight:bold}
   .cab.g{background:linear-gradient(90deg,#1b5e20,#43a047)}
@@ -35,6 +37,7 @@
   th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #eee}
   th{background:#f3e5f5}
   tr.melhor{background:#e8f5e9;font-weight:bold}
+  tr.fora{color:#b71c1c}
 </style>
 </head>
 <body>
@@ -48,13 +51,15 @@
     <input id="numero" type="number" inputmode="numeric">
     <button id="proximo">Próximo ▶</button>
   </div>
-  <p class="info">Digite um concurso e aperte Enter, ou use as setas.</p>
 </div>
 
 <div class="card">
+  <label>Quantas dezenas você quer? <span id="qtdTexto">22</span> de 25
+  <span style="color:#b71c1c">(sobram <span id="falhasTexto">3</span> falhas)</span></label>
+  <input type="range" id="qtdRange" min="1" max="24" value="22">
   <div class="linha">
-    <label>Fixas<br><input id="qtdFixas" type="number" value="5" min="1" max="15"></label>
-    <label>Falhas<br><input id="qtdFalhas" type="number" value="5" min="1" max="10"></label>
+    <input id="qtd" type="number" min="1" max="24" value="22">
+    <button class="gerar" id="gerar">GERAR</button>
   </div>
   <p class="info" id="base"></p>
   <div id="status"></div>
@@ -62,31 +67,36 @@
 
 <div class="dois">
   <div class="card">
-    <div class="cab g">★ Boas pra fixar</div>
-    <div class="bolas" id="fixas"></div>
-    <p class="info" id="confFixas"></p>
+    <div class="cab g">★ Suas dezenas</div>
+    <div class="bolas" id="boas"></div>
+    <p class="info" id="confBoas"></p>
   </div>
   <div class="card">
-    <div class="cab r">✕ Boas pra excluir</div>
+    <div class="cab r">✕ Falhas</div>
     <div class="bolas" id="falhas"></div>
     <p class="info" id="confFalhas"></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="titulo">Teste rígido no passado</div>
-  <p class="info">Testa 6 receitas nos últimos 100 concursos, calculando
-  sem ver o resultado de cada um. No chute, o esperado é 3,0 fixas
-  e 2,0 falhas em cada 5.</p>
+  <div class="titulo">Ranking completo das 25</div>
+  <div id="ranking"></div>
+</div>
+
+<div class="card">
+  <div class="titulo">Nosso esquema × método de 1 janela</div>
+  <p class="info">Testa nos últimos 100 concursos, sem ver o resultado
+  de cada um, com a quantidade de dezenas que você escolheu.</p>
   <div class="linha"><button id="testar">Rodar teste de 100 concursos</button></div>
   <div id="tabela"></div>
 </div>
 
 <script>
-const cache = {};
-let atual = null, ultimo = null, ocupado = false;
-const $ = id => document.getElementById(id);
-const fmt = n => String(n).padStart(2,'0');
+const cache={};
+let atual=null,ultimo=null,ocupado=false;
+const $=id=>document.getElementById(id);
+const fmt=n=>String(n).padStart(2,'0');
+const HIST=100;
 
 async function buscar(n){
   if(cache[n]) return cache[n];
@@ -99,12 +109,11 @@ async function buscar(n){
       const r=await fetch(url); if(!r.ok) continue;
       const d=await r.json();
       const dz=(d.listaDezenas||d.dezenas||[]).map(Number);
-      if(dz.length===15){ cache[n]=dz; return dz; }
+      if(dz.length===15){cache[n]=dz;return dz;}
     }catch(e){}
   }
   throw new Error('Não consegui buscar o concurso '+n);
 }
-
 async function buscarVarios(lista){
   for(let i=0;i<lista.length;i+=10){
     await Promise.all(lista.slice(i,i+10).map(buscar));
@@ -112,7 +121,6 @@ async function buscarVarios(lista){
       Math.min(i+10,lista.length)+' de '+lista.length;
   }
 }
-
 async function buscarUltimo(){
   const fontes=[
     'https://api.guidi.dev.br/loteria/lotofacil/ultimo',
@@ -124,15 +132,14 @@ async function buscarUltimo(){
       const d=await r.json();
       const n=d.numero||d.concurso;
       const dz=(d.listaDezenas||d.dezenas||[]).map(Number);
-      if(n&&dz.length===15){ cache[n]=dz; return n; }
+      if(n&&dz.length===15){cache[n]=dz;return n;}
     }catch(e){}
   }
   throw new Error('Não consegui buscar o último concurso');
 }
 
-/* ===== as 6 receitas =====
-   historico: concursos anteriores, do mais recente pro mais antigo */
-function frequencia(hist, janela){
+/* ===== estudos ===== */
+function frequencia(hist,janela){
   const f={}; for(let n=1;n<=25;n++) f[n]=0;
   hist.slice(0,janela).forEach((dz,i)=>{
     const peso=1-(i/(janela*2));
@@ -141,50 +148,61 @@ function frequencia(hist, janela){
   for(let n=1;n<=25;n++) f[n]/=janela;
   return f;
 }
-function atraso(hist){
-  const a={};
+function percentil(valores){
+  const ordem=Array.from({length:25},(_,i)=>i+1)
+    .sort((a,b)=>valores[a]-valores[b]);
+  const p={};
+  ordem.forEach((n,i)=>p[n]=i/24);
+  return p;
+}
+function notaRigida(hist){
+  const f5=frequencia(hist,5),f10=frequencia(hist,10),
+        f15=frequencia(hist,15),f20=frequencia(hist,20),
+        f30=frequencia(hist,30),f50=frequencia(hist,50),
+        f100=frequencia(hist,100);
+  const freq={},tend={},atra={},repe={},pare={};
   for(let n=1;n<=25;n++){
-    a[n]=20;
-    for(let i=0;i<hist.length;i++){
-      if(hist[i].includes(n)){ a[n]=i; break; }
-    }
+    freq[n]=0.22*f5[n]+0.20*f10[n]+0.16*f15[n]+0.14*f20[n]
+           +0.12*f30[n]+0.09*f50[n]+0.07*f100[n];
+    tend[n]=f10[n]-f50[n];
+    let a=30;
+    for(let i=0;i<hist.length;i++) if(hist[i].includes(n)){a=i;break;}
+    atra[n]=-Math.abs(Math.min(a,15)-2);
+    repe[n]=(hist[0].includes(n)?1:0)+(hist[1].includes(n)?0.5:0);
+    pare[n]=0;
   }
-  return a;
-}
-function cruzamento(hist){
-  const f5=frequencia(hist,5), f10=frequencia(hist,10),
-        f20=frequencia(hist,20), f50=frequencia(hist,50);
-  const s={};
+  // pares que saem juntos nos últimos 50
+  const juntos={};
+  hist.slice(0,50).forEach(dz=>{
+    dz.forEach(a=>dz.forEach(b=>{
+      if(a!==b) juntos[a+'-'+b]=(juntos[a+'-'+b]||0)+1;
+    }));
+  });
+  for(let n=1;n<=25;n++){
+    let soma=0;
+    for(let m=1;m<=25;m++) if(m!==n) soma+=(juntos[n+'-'+m]||0);
+    pare[n]=soma/24;
+  }
+  const pF=percentil(freq),pT=percentil(tend),pA=percentil(atra),
+        pR=percentil(repe),pP=percentil(pare);
+  const nota={};
   for(let n=1;n<=25;n++)
-    s[n]=0.35*f5[n]+0.30*f10[n]+0.20*f20[n]+0.15*f50[n];
-  return s;
+    nota[n]=100*(0.45*pF[n]+0.15*pT[n]+0.15*pA[n]+0.10*pR[n]+0.15*pP[n]);
+  return nota;
 }
-const RECEITAS=[
-  {nome:'Frequência 15', nota:h=>frequencia(h,15)},
-  {nome:'Frequência 30', nota:h=>frequencia(h,30)},
-  {nome:'Cruzamento 5/10/20/50', nota:cruzamento},
-  {nome:'Cruzamento + atraso a favor', nota:h=>{
-      const s=cruzamento(h), a=atraso(h);
-      for(let n=1;n<=25;n++) s[n]+=0.10*(Math.min(a[n],20)/20);
-      return s; }},
-  {nome:'Cruzamento + atraso contra', nota:h=>{
-      const s=cruzamento(h), a=atraso(h);
-      for(let n=1;n<=25;n++) s[n]-=0.10*(Math.min(a[n],20)/20);
-      return s; }},
-  {nome:'Cruzamento + repetição', nota:h=>{
-      const s=cruzamento(h);
-      h[0].forEach(n=>s[n]+=0.08);
-      return s; }},
-];
-
+function notaSimples(hist){ return frequencia(hist,15); }
 function ranking(nota){
-  return Array.from({length:25},(_,i)=>i+1)
-    .sort((a,b)=>nota[b]-nota[a]);
+  return Array.from({length:25},(_,i)=>i+1).sort((a,b)=>nota[b]-nota[a]);
 }
 function desenhar(el,dz,classe){
   el.innerHTML=dz.map(n=>`<span class="bola ${classe}">${fmt(n)}</span>`).join('');
 }
-
+function quantidade(){
+  let q=Math.max(1,Math.min(24,Number($('qtd').value)||22));
+  $('qtd').value=q; $('qtdRange').value=q;
+  $('qtdTexto').textContent=q; $('falhasTexto').textContent=25-q;
+  return q;
+}
 async function mostrar(n){
   if(ocupado) return; ocupado=true;
   $('status').textContent='Buscando concurso '+n+'…';
@@ -195,84 +213,87 @@ async function mostrar(n){
     desenhar($('resultado'),[...resultado].sort((a,b)=>a-b),'');
     $('proximo').disabled=(ultimo&&n>=ultimo);
     await calcular(resultado);
-    $('status').textContent='';
-  }catch(e){ $('status').textContent=e.message; }
+    $('status').textContent='Pronto.';
+  }catch(e){$('status').textContent=e.message;}
   ocupado=false;
 }
-
 async function calcular(resultadoAtual){
-  const qF=Math.max(1,Math.min(15,Number($('qtdFixas').value)||5));
-  const qX=Math.max(1,Math.min(10,Number($('qtdFalhas').value)||5));
-  $('status').textContent='Calculando fixas e falhas…';
-  const lista=[]; for(let i=1;i<=60;i++) lista.push(atual-i);
+  const q=quantidade();
+  $('status').textContent='Gerando com o esquema rígido…';
+  const lista=[]; for(let i=1;i<=HIST;i++) lista.push(atual-i);
   await buscarVarios(lista);
   const hist=lista.map(n=>cache[n]);
-  const ordem=ranking(cruzamento(hist));
-  const fixas=ordem.slice(0,qF).sort((a,b)=>a-b);
-  const falhas=ordem.slice(25-qX).sort((a,b)=>a-b);
-  desenhar($('fixas'),fixas,'verde');
+  const nota=notaRigida(hist);
+  const ordem=ranking(nota);
+  const boas=ordem.slice(0,q).sort((a,b)=>a-b);
+  const falhas=ordem.slice(q).sort((a,b)=>a-b);
+  desenhar($('boas'),boas,'verde');
   desenhar($('falhas'),falhas,'vermelha');
   $('base').textContent=
-    `Cruzamento das janelas 5, 10, 20 e 50 anteriores ao concurso ${atual}`;
-  const acF=fixas.filter(n=>resultadoAtual.includes(n)).length;
+    `${q} dezenas e ${25-q} falhas • 7 janelas + tendência + atraso `+
+    `+ repetição + pares, anteriores ao concurso ${atual}`;
+  const acB=boas.filter(n=>resultadoAtual.includes(n)).length;
   const acX=falhas.filter(n=>!resultadoAtual.includes(n)).length;
-  $('confFixas').textContent=`No concurso ${atual}: ${acF} de ${qF} saíram`;
-  $('confFalhas').textContent=`No concurso ${atual}: ${acX} de ${qX} ficaram fora`;
+  $('confBoas').textContent=`No concurso ${atual}: ${acB} de ${q} saíram`;
+  $('confFalhas').textContent=
+    `No concurso ${atual}: ${acX} de ${25-q} ficaram fora`;
+  $('ranking').innerHTML=
+    '<table><tr><th>Posição</th><th>Dezena</th><th>Nota</th><th>Situação</th></tr>'+
+    ordem.map((n,i)=>
+      `<tr class="${i>=q?'fora':''}"><td>${i+1}º</td><td><b>${fmt(n)}</b></td>`+
+      `<td>${nota[n].toFixed(1).replace('.',',')}</td>`+
+      `<td>${i<q?'Dentro':'Falha'}</td></tr>`).join('')+'</table>';
 }
-
 async function testar(){
-  if(ocupado) return; ocupado=true;
-  $('testar').disabled=true;
+  if(ocupado) return; ocupado=true; $('testar').disabled=true;
   try{
-    const fim=atual, inicio=atual-99;
-    const lista=[];
-    for(let n=inicio-60;n<=fim;n++) lista.push(n);
+    const q=quantidade();
+    const fim=atual,inicio=atual-99,lista=[];
+    for(let n=inicio-HIST;n<=fim;n++) lista.push(n);
     await buscarVarios(lista);
-
-    const soma=RECEITAS.map(()=>({fixas:0,falhas:0}));
+    let rig={boas:0,falhas:0},sim={boas:0,falhas:0};
     for(let c=inicio;c<=fim;c++){
-      const hist=[];
-      for(let i=1;i<=60;i++) hist.push(cache[c-i]);
+      const hist=[]; for(let i=1;i<=HIST;i++) hist.push(cache[c-i]);
       const resultado=cache[c];
-      RECEITAS.forEach((r,idx)=>{
-        const ordem=ranking(r.nota(hist));
-        const fixas=ordem.slice(0,5);
-        const falhas=ordem.slice(20);
-        soma[idx].fixas +=fixas.filter(n=>resultado.includes(n)).length;
-        soma[idx].falhas+=falhas.filter(n=>!resultado.includes(n)).length;
+      [[notaRigida(hist),rig],[notaSimples(hist),sim]].forEach(([nota,soma])=>{
+        const ordem=ranking(nota);
+        soma.boas+=ordem.slice(0,q)
+          .filter(n=>resultado.includes(n)).length;
+        soma.falhas+=ordem.slice(q)
+          .filter(n=>!resultado.includes(n)).length;
       });
     }
-    const linhas=RECEITAS.map((r,i)=>({
-      nome:r.nome,
-      fixas:soma[i].fixas/100,
-      falhas:soma[i].falhas/100,
-      total:(soma[i].fixas+soma[i].falhas)/100
-    })).sort((a,b)=>b.total-a.total);
-
+    const espBoas=q*15/25, espFalhas=(25-q)*10/25;
+    const linha=(nome,s,melhor)=>
+      `<tr class="${melhor?'melhor':''}"><td>${nome}</td>`+
+      `<td>${(s.boas/100).toFixed(2).replace('.',',')}</td>`+
+      `<td>${(s.falhas/100).toFixed(2).replace('.',',')}</td>`+
+      `<td>${((s.boas+s.falhas)/100).toFixed(2).replace('.',',')}</td></tr>`;
     $('tabela').innerHTML=
-      '<table><tr><th>Receita</th><th>Fixas<br>(de 5)</th>'+
-      '<th>Falhas<br>(de 5)</th><th>Total<br>(de 10)</th></tr>'+
-      linhas.map((l,i)=>
-        `<tr class="${i===0?'melhor':''}"><td>${l.nome}</td>`+
-        `<td>${l.fixas.toFixed(2).replace('.',',')}</td>`+
-        `<td>${l.falhas.toFixed(2).replace('.',',')}</td>`+
-        `<td>${l.total.toFixed(2).replace('.',',')}</td></tr>`
-      ).join('')+'</table>'+
-      '<p class="info">No chute: 3,00 fixas, 2,00 falhas, 5,00 no total.</p>';
-    $('status').textContent='Teste pronto: concursos '+inicio+' a '+fim;
-  }catch(e){ $('status').textContent=e.message; }
+      `<table><tr><th>Método</th><th>Dezenas<br>(de ${q})</th>`+
+      `<th>Falhas<br>(de ${25-q})</th><th>Total<br>(de 25)</th></tr>`+
+      linha('Nosso esquema rígido',rig,rig.boas+rig.falhas>=sim.boas+sim.falhas)+
+      linha('Método de 1 janela (15)',sim,sim.boas+sim.falhas>rig.boas+rig.falhas)+
+      `</table><p class="info">No chute: ${espBoas.toFixed(2).replace('.',',')} `+
+      `dezenas, ${espFalhas.toFixed(2).replace('.',',')} falhas, `+
+      `${(espBoas+espFalhas).toFixed(2).replace('.',',')} no total. `+
+      `Concursos ${inicio} a ${fim}.</p>`;
+    $('status').textContent='Teste pronto.';
+  }catch(e){$('status').textContent=e.message;}
   $('testar').disabled=false; ocupado=false;
 }
-
 $('anterior').onclick=()=>mostrar(atual-1);
 $('proximo').onclick=()=>mostrar(atual+1);
 $('numero').onchange=()=>mostrar(Number($('numero').value));
-['qtdFixas','qtdFalhas'].forEach(id=>$(id).onchange=()=>mostrar(atual));
+$('gerar').onclick=()=>mostrar(atual);
+$('qtdRange').oninput=()=>{$('qtd').value=$('qtdRange').value;quantidade();};
+$('qtdRange').onchange=()=>mostrar(atual);
+$('qtd').onchange=()=>mostrar(atual);
 $('testar').onclick=testar;
-
+quantidade();
 (async()=>{
-  try{ ultimo=await buscarUltimo(); await mostrar(ultimo); }
-  catch(e){ $('status').textContent=e.message; }
+  try{ultimo=await buscarUltimo(); await mostrar(ultimo);}
+  catch(e){$('status').textContent=e.message;}
 })();
 </script>
 </body>
