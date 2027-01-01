@@ -26,7 +26,7 @@
   input[type=number]{width:64px;padding:10px;border:2px solid #ce93d8;
         border-radius:10px;text-align:center;font-size:16px;font-weight:bold}
   input[type=range]{width:100%;accent-color:#8e24aa;height:34px}
-  label{font-size:14px;font-weight:bold;text-align:center}
+  label{font-size:14px;font-weight:bold;text-align:center;display:block}
   .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .cab{border-radius:10px;color:#fff;text-align:center;padding:9px;font-weight:bold}
   .cab.g{background:linear-gradient(90deg,#1b5e20,#43a047)}
@@ -137,8 +137,6 @@ async function buscarUltimo(){
   }
   throw new Error('Não consegui buscar o último concurso');
 }
-
-/* ===== estudos ===== */
 function frequencia(hist,janela){
   const f={}; for(let n=1;n<=25;n++) f[n]=0;
   hist.slice(0,janela).forEach((dz,i)=>{
@@ -171,7 +169,6 @@ function notaRigida(hist){
     repe[n]=(hist[0].includes(n)?1:0)+(hist[1].includes(n)?0.5:0);
     pare[n]=0;
   }
-  // pares que saem juntos nos últimos 50
   const juntos={};
   hist.slice(0,50).forEach(dz=>{
     dz.forEach(a=>dz.forEach(b=>{
