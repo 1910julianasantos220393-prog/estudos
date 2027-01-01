@@ -1,619 +1,226 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lotofácil Pro 10</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;padding:10px;background:#030b17;color:#fff}
-.app{max-width:520px;margin:0 auto;padding-bottom:90px}
-.banner{background:#071d3d;border:2px solid #2979ff;border-radius:14px;padding:12px;text-align:center;margin-bottom:10px}
-.t1{font-size:19px;font-weight:900;color:#e3f2fd}
-.t2{font-size:34px;font-weight:900;color:#fbc02d}
-.pill{display:inline-block;background:#082247;border:1px solid #42a5f5;border-radius:16px;padding:2px 12px;font-size:10px;font-weight:800;margin-top:4px}
-.card{background:#06162e;border:1.5px solid #1e5799;border-radius:12px;padding:11px;margin-bottom:10px}
-.hdr{display:flex;gap:7px;margin-bottom:7px;font-size:13px;font-weight:800;align-items:center}
-.bdg{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:#0277bd;flex:none}
-input,textarea{width:100%;background:#f8fafc;color:#0f172a;border:2px solid #38bdf8;border-radius:8px;padding:9px;font-size:17px;font-weight:900}
-textarea{font-size:12px;background:#07172e;color:#e2e8f0}
-.row{display:flex;gap:4px;margin-top:6px}
-.chip{flex:1;background:#132f54;border:1px solid #3b82f6;border-radius:6px;padding:6px 0;font-size:12px;font-weight:800;text-align:center;cursor:pointer}
-.chip.sel{background:#fbc02d;color:#111}
-.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.vb{background:#102a4c;border:1.5px solid #3b82f6;border-radius:8px;padding:7px 0;font-weight:900;text-align:center;cursor:pointer}
-.vb.fixa{background:#eab308;color:#111}
-.vb.excl{background:#991b1b;text-decoration:line-through;opacity:.85}
-.gtipos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.btipo{background:#132640;border:1.5px solid #4876ad;border-radius:9px;padding:9px 4px;font-size:11px;font-weight:800;text-align:center;cursor:pointer}
-.btipo.ativo{background:#00a152;color:#032412}
-.btipo.dest{border-color:#fbc02d}
-.sw{display:flex;justify-content:space-between;align-items:center;background:#071933;border:1.5px solid #2563eb;border-radius:10px;padding:8px 10px;margin-top:7px;cursor:pointer;font-size:11.5px}
-.ton{background:#00a152;color:#032211;padding:5px 10px;border-radius:14px;font-weight:900}
-.toff{background:#1e293b;color:#94a3b8;padding:5px 10px;border-radius:14px;font-weight:900}
-.bgerar{position:fixed;left:10px;right:10px;bottom:10px;max-width:500px;margin:0 auto;background:#fbc02d;border:2px solid #fff3c4;color:#111;border-radius:12px;padding:15px;font-size:16px;font-weight:900;cursor:pointer;z-index:9}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
-.blimp{background:#b71c1c;color:#fff;border:0;border-radius:9px;padding:10px;font-weight:900;cursor:pointer}
-.btest{background:#1565c0;color:#fff;border:0;border-radius:9px;padding:10px;font-weight:900;cursor:pointer}
-.bmini{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
-.box{background:#0b1f3a;border:1.5px solid #38bdf8;border-radius:11px;padding:10px;font-size:12px;line-height:1.55;margin-top:10px}
-.ok{background:#08261c;border-color:#00e676}
-.warn{background:#2d1a08;border-color:#f59e0b}
-.bhdr{font-size:13.5px;font-weight:900;color:#fbc02d;margin:12px 0 5px;border-bottom:1px solid #1e3a5f;padding-bottom:3px}
-.jogo{background:#0a1c36;border:1px solid #1e3a5f;border-radius:8px;padding:6px 7px;margin:4px 0;font-size:12.5px;line-height:1.75}
-.b{display:inline-block;background:#15803d;border:1px solid #86efac;border-radius:50%;width:24px;height:24px;line-height:22px;text-align:center;margin:1px;font-weight:800;font-size:11.5px}
-.b.forte{background:#eab308;color:#111}
-.bcop{background:#1e40af;color:#fff;border:0;border-radius:8px;padding:9px;font-size:12px;font-weight:800;cursor:pointer;width:100%;margin-top:4px}
-.bmais{width:100%;background:#1e293b;border:1.5px solid #38bdf8;color:#e2e8f0;border-radius:9px;padding:10px;font-size:12px;font-weight:800;cursor:pointer;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px;text-align:center}
-.stat{background:#061326;border:1px solid #1e3a5f;border-radius:7px;padding:6px 4px}
-.stat b{font-size:14px;color:#38bdf8;display:block}
-.stat span{font-size:10px;color:#94a3b8;display:block}
-.roi-box{background:#0e0904;border:1.5px solid #f59e0b;border-radius:12px;padding:11px;margin-bottom:10px}
-.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.roi-grid label{font-size:10.5px;color:#fcd34d;font-weight:800;display:block;margin-bottom:2px}
-.roi-grid input{padding:6px 8px;font-size:15px;border-color:#f59e0b}
-.roi-msg{font-size:11px;color:#fde68a;background:#2b1907;border-left:3px solid #f59e0b;padding:6px 8px;border-radius:4px;margin-top:7px;line-height:1.45}
-.aviso{font-size:11px;color:#94a3b8;margin-top:14px;line-height:1.5}
-</style>
-</head>
-<body>
-<div class="app">
-<div class="banner"><div class="t1">GERADOR DE</div><div class="t2">PALPITES</div>
-<div class="pill">LOTOFÁCIL PRO 10</div></div>
-<div class="card"><div class="hdr"><span class="bdg">1</span>QUANTAS DEZENAS? (15 a 23)</div>
-<input id="inpDez" type="number" min="15" max="23" value="21" onchange="sincDez(this.value)">
-<div class="row" id="dezChips"></div>
-<div id="avisoVol" style="font-size:11px;color:#fbbf24;margin-top:5px"></div></div>
-<div class="roi-box">
-<div class="hdr" style="color:#fbbf24"><span class="bdg" style="background:#d97706">$</span>ROI HONESTO (15 PONTOS)</div>
-<div class="roi-grid">
-<div><label>VALOR POR CARTÃO (R$)</label><input id="inpCusto" type="number" step="0.50" min="0.10" value="1.00" oninput="atualizarROI()"></div>
-<div><label>PRÊMIO P/ 15 PTS, BASE 1 REAL (R$)</label><input id="inpPremio" type="number" step="1" min="1" value="51" oninput="atualizarROI()"></div>
-</div>
-<div class="stats" id="roiStats"></div>
-<div class="roi-msg" id="roiMsg"></div>
-</div>
-<div class="card"><div class="hdr"><span class="bdg">2</span>BASE DE ANÁLISE (3 a 100)</div>
-<input id="inpBase" type="number" min="3" max="100" value="30" onchange="salvarCfg()">
-<div style="display:flex;justify-content:space-between;font-size:11px;color:#93c5fd;margin:6px 0">
-<span id="status">Iniciando...</span><button class="bmini" onclick="buscar()">ATUALIZAR</button></div>
-<textarea id="hist" rows="3" placeholder="1 concurso por linha, mais recente no topo" onchange="salvarHist()"></textarea></div>
-<div class="card"><div class="hdr"><span class="bdg">★</span>FIXAS / CORTADAS</div>
-<div class="vgrid" id="volManual"></div>
-<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:#93c5fd">
-<span id="contVol"></span><button class="bmini" onclick="limparVol()">ZERAR</button></div></div>
-<div class="card"><div class="hdr"><span class="bdg">3</span>TIPO DE PALPITE</div>
-<div class="gtipos" id="tipos"></div>
-<div class="sw" onclick="altRigor()"><div><b>BALANCEAMENTO</b><br><span style="font-size:10px;color:#93c5fd">Ciclo, saltos e geometria</span></div><span class="ton" id="pRigor">ON</span></div>
-<div class="sw" onclick="altAnn()"><div><b>OTIMIZAÇÃO DE COBERTURA</b><br><span style="font-size:10px;color:#93c5fd">ON: espalha | OFF: concentra</span></div><span class="ton" id="pAnn">ON</span></div></div>
-<div class="card"><div class="hdr"><span class="bdg">4</span>QUANTIDADE DE JOGOS (1 a 1000)</div>
-<input id="qtd" type="number" min="1" max="1000" value="15" oninput="atualizarROI()" onchange="salvarCfg()"></div>
-<div class="r2"><button class="blimp" onclick="limpar()">LIMPAR</button>
-<button class="btest" onclick="simular()">TESTE CEGO (20)</button></div>
-<button class="btest" style="width:100%;margin-top:7px" onclick="prova()">🧪 PROVA DE COBERTURA (100 MIL SORTEIOS)</button>
-<div id="simSaida"></div>
-<div class="card" style="margin-top:10px"><div class="hdr"><span class="bdg">✓</span>CONFERIR RESULTADO</div>
-<input id="resultado" placeholder="15 dezenas do sorteio">
-<button class="btest" style="width:100%;margin-top:7px" onclick="conferir()">CONFERIR MEUS JOGOS</button>
-<div id="confSaida" style="font-size:12px;margin-top:7px;line-height:1.6"></div></div>
-<div id="saida"></div>
-<p class="aviso">Os sorteios são aleatórios: o app organiza e diversifica jogos, mas não prevê resultados. Aposte só o que pode perder. Maiores de 18 anos.</p>
-</div>
-<button class="bgerar" id="btnGerar" onclick="gerar()">GERAR JOGOS</button>
-<script>
-var TODOS=[],vol={},K=21,QTD=15,EST='conc',RIGOR=true,ANN=true,CANCELAR=false;
-var blocosGerados=[],ultimoAna=null,limiteExibicao=60;
-var MOLD={1:1,2:1,3:1,4:1,5:1,6:1,10:1,11:1,15:1,16:1,20:1,21:1,22:1,23:1,24:1,25:1};
-var PRI={2:1,3:1,5:1,7:1,11:1,13:1,17:1,19:1,23:1};
-var FIB={1:1,2:1,3:1,5:1,8:1,13:1,21:1};
-var PREMIO={15:120000,16:50000,17:9350,18:1850,19:555,20:161,21:51,22:15,23:5};
-var TIPOS=[['seq','Sequencial'],['ale','Aleatório'],['equ','Equilibrado'],
-['que','Quentes'],['fri','Frias/Atrasadas'],['irr','Irregulares'],
-['conc','Melhores opções'],['zonas','40 / 40 / 40'],['mat','Matadora']];
-for(var i=1;i<=25;i++){TODOS.push(i);vol[i]=0;}
-function fmt(n){return(n<10?'0':'')+n;}
-function toMask(a){var m=0;a.forEach(function(n){m|=1<<n;});return m;}
-function pop(x){x=x-((x>>1)&0x55555555);x=(x&0x33333333)+((x>>2)&0x33333333);
-return(((x+(x>>4))&0x0F0F0F0F)*0x01010101)>>24;}
-function combN(n,r){if(r<0||r>n)return 0;if(r===0||r===n)return 1;
-if(r>n/2)r=n-r;var res=1;
-for(var i=1;i<=r;i++)res=res*(n-i+1)/i;return Math.round(res);}
-function atualizarBotao(){
-var q=Math.max(1,parseInt(document.getElementById('qtd').value)||1);
-document.getElementById('btnGerar').textContent=
-'Gerar '+q+' jogos de '+K+' dezenas';}
-function atualizarROI(){
-var custo=Math.max(0.01,parseFloat(document.getElementById('inpCusto').value)||1);
-var premioBase=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||PREMIO[K]||51);
-var premio=premioBase*custo;
-var qtd=Math.max(1,parseInt(document.getElementById('qtd').value)||1);
-var prob=combN(K,15)/3268760,custoTotal=custo*qtd;
-var ev=(premio*prob)/custo,minLucro=Math.floor(custoTotal/premio)+1;
-var minEmpate=Math.ceil(custoTotal/premio);
-document.getElementById('roiStats').innerHTML=
-'<div class="stat"><b>R$ '+custoTotal.toFixed(2)+'</b><span>Custo Total ('+qtd+'x)</span></div>'+
-'<div class="stat"><b style="color:'+(ev>=1?'#00e676':'#f87171')+'">R$ '+ev.toFixed(2)+'</b><span>Retorno p/ R$ 1 ('+((ev-1)*100).toFixed(1)+'%)</span></div>'+
-'<div class="stat"><b style="color:#fbc02d">'+minLucro+'x</b><span>Acertos 15 pts p/ Lucrar</span></div>';
-var txt='<b>Matemática real ('+K+' dz):</b> Prêmio de 15 pts: <b>R$ '
-+premio.toFixed(2)+'</b>. Chance de <b>1 em '+(1/prob).toFixed(1)
-+'</b> por cartão. ';
-txt+=minLucro===1
-?'Com '+qtd+' cartões, <b>1 único acerto</b> paga o jogo e dá lucro de <b>R$ '+(premio-custoTotal).toFixed(2)+'</b>.'
-:'<b>1 acerto não paga a aposta.</b> Precisa cravar <b>'+minEmpate+'</b> para empatar e <b>'+minLucro+'</b> para lucrar.';
-document.getElementById('roiMsg').innerHTML=txt;
-atualizarBotao();}
-function salvarCfg(){try{localStorage.setItem('lf10_cfg',JSON.stringify({
-K:K,QTD:+document.getElementById('qtd').value||15,
-BASE:+document.getElementById('inpBase').value||30,
-CUSTO:+document.getElementById('inpCusto').value||1,
-PREMIO:+document.getElementById('inpPremio').value||51,
-EST:EST,RIGOR:RIGOR,ANN:ANN,vol:vol}));}catch(e){}}
-function salvarHist(){try{localStorage.setItem('lf10_hist',JSON.stringify({
-linhas:document.getElementById('hist').value,
-info:'Base salva no aparelho'}));}catch(e){}}
-function atualizarSw(){
-var a=document.getElementById('pRigor'),b=document.getElementById('pAnn');
-a.textContent=RIGOR?'ON':'OFF';a.className=RIGOR?'ton':'toff';
-b.textContent=ANN?'ON':'OFF';b.className=ANN?'ton':'toff';}
-function altRigor(){RIGOR=!RIGOR;atualizarSw();salvarCfg();}
-function altAnn(){ANN=!ANN;atualizarSw();salvarCfg();}
-function escolherEst(e,sem){EST=e;
-TIPOS.forEach(function(t){
-document.getElementById('est-'+t[0]).classList.toggle('ativo',t[0]===e);});
-if(!sem)salvarCfg();}
-function validarVol(){
-var fix=TODOS.filter(function(x){return vol[x]===1;});
-var exc=TODOS.filter(function(x){return vol[x]===2;}),msgs=[];
-if(fix.length>K-1){fix.slice(K-1).forEach(function(n){vol[n]=0;});
-msgs.push('Fixas ajustadas ao limite de '+(K-1)+'.');}
-if(exc.length>25-K){exc.slice(25-K).forEach(function(n){vol[n]=0;});
-msgs.push('Cortadas ajustadas ao limite de '+(25-K)+'.');}
-var f=0,e=0;
-TODOS.forEach(function(x){if(vol[x]===1)f++;if(vol[x]===2)e++;
-document.getElementById('vb'+x).className=
-'vb'+(vol[x]===1?' fixa':vol[x]===2?' excl':'');});
-document.getElementById('contVol').textContent=f+' fixas | '+e+' cortadas';
-document.getElementById('avisoVol').textContent=msgs.join(' ');}
-function clicBola(n){vol[n]=(vol[n]+1)%3;
-var f=TODOS.filter(function(x){return vol[x]===1;}).length;
-var e=TODOS.filter(function(x){return vol[x]===2;}).length;
-if(vol[n]===1&&f>K-1)vol[n]=2;
-if(vol[n]===2&&e>25-K)vol[n]=0;
-validarVol();salvarCfg();}
-function limparVol(){TODOS.forEach(function(n){vol[n]=0;});
-validarVol();salvarCfg();}
-function sincDez(v,sem){K=Math.max(15,Math.min(23,parseInt(v)||21));
-document.getElementById('inpDez').value=K;
-for(var i=15;i<=23;i++)
-document.getElementById('chip'+i).className='chip'+(i===K?' sel':'');
-if(!sem&&PREMIO[K])document.getElementById('inpPremio').value=PREMIO[K];
-validarVol();atualizarROI();if(!sem)salvarCfg();}
-(function(){
-var h='',v='',t='';
-for(var k=15;k<=23;k++)
-h+='<div class="chip'+(k===21?' sel':'')+'" id="chip'+k+'" onclick="sincDez('+k+')">'+k+'</div>';
-document.getElementById('dezChips').innerHTML=h;
-for(var n=1;n<=25;n++)
-v+='<div class="vb" id="vb'+n+'" onclick="clicBola('+n+')">'+fmt(n)+'</div>';
-document.getElementById('volManual').innerHTML=v;
-TIPOS.forEach(function(x){
-t+='<div class="btipo'+(['conc','zonas','mat'].indexOf(x[0])>=0?' dest':'')
-+'" id="est-'+x[0]+'" onclick="escolherEst(\''+x[0]+'\')">'+x[1]+'</div>';});
-document.getElementById('tipos').innerHTML=t;
-escolherEst('conc',true);
-try{var c=JSON.parse(localStorage.getItem('lf10_cfg')||'null');
-if(c){if(c.vol)vol=c.vol;
-if(c.QTD)document.getElementById('qtd').value=c.QTD;
-if(c.BASE)document.getElementById('inpBase').value=c.BASE;
-if(c.CUSTO)document.getElementById('inpCusto').value=c.CUSTO;
-if(c.PREMIO)document.getElementById('inpPremio').value=c.PREMIO;
-if(typeof c.RIGOR==='boolean')RIGOR=c.RIGOR;
-if(typeof c.ANN==='boolean')ANN=c.ANN;
-atualizarSw();
-if(c.EST)escolherEst(c.EST,true);
-if(c.K)sincDez(c.K,true);}}catch(e){}
-validarVol();atualizarROI();buscar();
-setTimeout(function(){if(typeof restaurar==='function')restaurar();},800);})();
-async function buscar(){
-var st=document.getElementById('status');
-try{var cache=JSON.parse(localStorage.getItem('lf10_hist')||'null');
-if(cache&&cache.linhas){
-document.getElementById('hist').value=cache.linhas;
-st.textContent=cache.info||'Base offline.';}}catch(e){}
-var antes=document.getElementById('hist').value;
-st.textContent=antes.trim()
-?st.textContent.replace(' (sincronizando...)','')+' (sincronizando...)'
-:'Buscando na Caixa...';
-var api='https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil/';
-try{
-var r=await fetch(api);
-if(r.ok){var u=await r.json();
-if(u&&u.numero&&Array.isArray(u.listaDezenas)){
-var num=parseInt(u.numero),reqs=[Promise.resolve(u)];
-for(var b=1;b<=29;b++)reqs.push(fetch(api+(num-b))
-.then(function(x){return x.ok?x.json():null;})
-.catch(function(){return null;}));
-var resps=await Promise.all(reqs);
-var novas=resps.filter(function(x){
-return x&&Array.isArray(x.listaDezenas);})
-.map(function(x){return x.listaDezenas.map(Number)
-.sort(function(a,b){return a-b;}).map(fmt).join(' ');});
-if(document.getElementById('hist').value!==antes){
-st.textContent='Base editada por você (não sobrescrita).';return;}
-var antigas=antes.trim().split('\n').filter(Boolean);
-var unidas=novas.concat(antigas.filter(function(l){
-return novas.indexOf(l)<0;})).slice(0,100);
-var txt=unidas.join('\n');
-var info='Último concurso: '+num.toLocaleString('pt-BR')
-+(u.dataApuracao?' de '+u.dataApuracao:'')
-+' ('+unidas.length+' salvos)';
-document.getElementById('hist').value=txt;
-st.textContent=info;
-localStorage.setItem('lf10_hist',
-JSON.stringify({linhas:txt,info:info}));
-return;}}
-}catch(e){}
-st.textContent=document.getElementById('hist').value.trim().length>20
-?st.textContent.replace(' (sincronizando...)','')+' [Offline]'
-:'Sem acesso à Caixa: cole concursos abaixo (ficam salvos).';}
-function lerHist(){
-var lim=Math.max(3,Math.min(100,
-parseInt(document.getElementById('inpBase').value)||30));
-document.getElementById('inpBase').value=lim;
-return document.getElementById('hist').value.split('\n')
-.map(function(l){var u=[];
-(l.match(/\d+/g)||[]).map(Number).forEach(function(n){
-if(n>=1&&n<=25&&u.indexOf(n)<0)u.push(n);});return u;})
-.filter(function(l){return l.length>=15;})
-.map(function(l){return l.slice(0,15);}).slice(0,lim);}
-  function analisar(hist,usarManual){
-var len=hist.length,n5=Math.min(5,len),n3=Math.min(3,len);
-var fT={},f5={},atr={},seq={};
-var lH=[0,0,0,0,0],cH=[0,0,0,0,0];
-var lR=[0,0,0,0,0],cR=[0,0,0,0,0],faltam=[];
-TODOS.forEach(function(n){fT[n]=0;f5[n]=0;atr[n]=99;seq[n]=0;});
-if(len){
-var vc={},qv=0;
-for(var i=0;i<len;i++){
-hist[i].forEach(function(d){if(!vc[d]){vc[d]=1;qv++;}});
-if(qv===25){vc={};
-for(var k=0;k<i;k++)hist[k].forEach(function(d){vc[d]=1;});
-break;}}
-TODOS.forEach(function(n){if(!vc[n])faltam.push(n);});
-hist.forEach(function(conc,i){conc.forEach(function(n){
-fT[n]++;if(i<n5)f5[n]++;if(atr[n]===99)atr[n]=i;
-var l=Math.floor((n-1)/5),c=(n-1)%5;
-lH[l]++;cH[c]++;
-if(i<n3){lR[l]++;cR[c]++;}});});
-TODOS.forEach(function(n){var s=0;
-for(var i=0;i<len;i++){
-if(hist[i].indexOf(n)>=0)s++;else break;}
-seq[n]=s;});}
-var porF=TODOS.slice().sort(function(a,b){
-return(fT[b]*2+f5[b]*2)-(fT[a]*2+f5[a]*2);});
-var mornas=porF.slice(9,17);
-var falhas=TODOS.filter(function(n){return seq[n]>=3;})
-.sort(function(a,b){return seq[b]-seq[a];});
-if(falhas.length<4){
-var os=TODOS.slice().sort(function(a,b){return seq[b]-seq[a];});
-for(var x=0;x<25&&falhas.length<5;x++)
-if(falhas.indexOf(os[x])<0)falhas.push(os[x]);}
-var nCart={},nOrig={},mLC=Math.max(1,n3*3);
-TODOS.forEach(function(n){
-if(usarManual&&vol[n]===1){nCart[n]=999;nOrig[n]=999;return;}
-if(usarManual&&vol[n]===2){nCart[n]=-999;nOrig[n]=-999;return;}
-if(!len){nCart[n]=50;nOrig[n]=50;return;}
-var tx=fT[n]/len,l=Math.floor((n-1)/5),c=(n-1)%5;
-nOrig[n]=tx*60+(f5[n]/n5)*25
-+(atr[n]===0?15:atr[n]===1?8:atr[n]>4?-10:0);
-if(!RIGOR){nCart[n]=nOrig[n]*0.7+((lH[l]+cH[c])/(len*6))*35;return;}
-var eq=((mLC-lR[l])/mLC+(mLC-cR[c])/mLC)*10;
-nCart[n]=50+tx*30+eq+(faltam.indexOf(n)>=0?10:0)
-+(mornas.indexOf(n)>=0?5:0)
-+(seq[n]>=4?-8:seq[n]===3?-3:0);});
-return{nCart:nCart,nOrig:nOrig,quentes:porF.slice(0,9),
-frias:porF.slice(17),falhas:falhas,faltam:faltam,
-lH:lH,cH:cH,ultimo:len?hist[0]:null,
-masks15:hist.slice(0,30).map(toMask),
-fixM:usarManual?TODOS.filter(function(n){return vol[n]===1;}):[],
-excM:usarManual?TODOS.filter(function(n){return vol[n]===2;}):[]};}
-function evalEst(j,ana){
-var par=0,som=0,mol=0,rep=0,cic=0,pri=0,fib=0,ms=0,mc=1,sc=1;
-j.forEach(function(n,i){
-if(n%2===0)par++;som+=n;
-if(MOLD[n])mol++;if(PRI[n])pri++;if(FIB[n])fib++;
-if(ana.ultimo&&ana.ultimo.indexOf(n)>=0)rep++;
-if(ana.faltam.indexOf(n)>=0)cic++;
-if(i>0){var d=n-j[i-1];if(d>ms)ms=d;
-if(d===1){sc++;if(sc>mc)mc=sc;}else sc=1;}});
-var pen=Math.abs(par-K*.48)*5
-+Math.abs(mol-K*.64)*3.5+Math.abs(som-K*13)*.45;
-if(ana.ultimo)pen+=Math.abs(rep-K*.6)*4;
-if(!RIGOR)return -pen;
-pen+=Math.abs(pri-K*.36)*2.5+Math.abs(fib-K*.28)*2;
-if(ms>(K>=20?3:4))pen+=(ms-(K>=20?3:4))*10;
-if(mc>(K>=20?9:7))pen+=(mc-(K>=20?9:7))*6;
-if(K===15){var mj=toMask(j);
-for(var m=0;m<ana.masks15.length;m++)
-if(mj===ana.masks15[m]){pen+=50;break;}}
-return cic*3.5-pen;}
-function combos(lista,r){
-if(r===0)return[[]];if(r>lista.length)return[];
-var res=[];
-(function rec(ini,at){
-if(at.length===r){res.push(at.slice());return;}
-for(var i=ini;i<=lista.length-(r-at.length);i++){
-at.push(lista[i]);rec(i+1,at);at.pop();}})(0,[]);
-return res;}
-function notaJogo(j,nota){
-return j.reduce(function(s,n){
-return s+(Math.abs(nota[n])<500?nota[n]:50);},0);}
-function blocoExclusao(ana,nota,ordem,poolTam,titulo,qtd,bonusFalha){
-if(qtd<=0)return{nome:titulo,fortes:[],jogos:[]};
-var qEx=Math.max(0,(25-K)-ana.excM.length);
-var liv=TODOS.filter(function(n){
-return ana.fixM.indexOf(n)<0&&ana.excM.indexOf(n)<0;}).sort(ordem);
-var tP=Math.min(liv.length,Math.max(poolTam,qEx+1));
-var qF=Math.max(0,liv.length-tP);
-var fortes=ana.fixM.concat(liv.slice(0,qF))
-.sort(function(a,b){return a-b;});
-var pool=liv.slice(qF).sort(function(a,b){return a-b;});
-if(qEx===0)return{nome:titulo,fortes:fortes,
-jogos:[TODOS.filter(function(n){
-return ana.excM.indexOf(n)<0;}).slice(0,K)]};
-var cs=combos(pool,qEx).map(function(e){
-var exT=ana.excM.concat(e);
-var jg=TODOS.filter(function(n){return exT.indexOf(n)<0;});
-var bf=bonusFalha?e.reduce(function(s,n){
-return s+(ana.falhas.indexOf(n)>=0?12:0);},0):0;
-return{e:e,mk:toMask(exT),jg:jg,
-sc:notaJogo(jg,nota)+evalEst(jg,ana)+bf,u:false};})
-.sort(function(a,b){return b.sc-a.sc;})
-.slice(0,Math.max(qtd*6,450));
-var esc=[],mks=[],uso={};
-pool.forEach(function(n){uso[n]=0;});
-while(esc.length<Math.min(qtd,cs.length)){
-var mel=null,mv=-1e18;
-cs.forEach(function(c){if(c.u)return;
-var dm=qEx;
-mks.forEach(function(m){
-var d=pop(c.mk^m)/2;if(d<dm)dm=d;});
-var v=(ANN?dm*22:0)+c.sc*.35
--c.e.reduce(function(s,n){return s+uso[n];},0)*2.2
-+Math.random()*3;
-if(v>mv){mv=v;mel=c;}});
-if(!mel)break;
-mel.u=true;esc.push(mel.jg);mks.push(mel.mk);
-mel.e.forEach(function(n){uso[n]++;});}
-return{nome:titulo,fortes:fortes,jogos:esc};}
-function blocoSimples(ana,modo,qtd){
-var jgs=[],vis={},nota=ana.nCart;
-var liv=TODOS.filter(function(n){
-return ana.fixM.indexOf(n)<0&&ana.excM.indexOf(n)<0;});
-var flt=Math.max(0,K-ana.fixM.length);
-for(var i=0;i<qtd;i++){var cnd=null;
-for(var t=0;t<400&&!cnd;t++){var arr;
-if(modo==='seq'){arr=[];
-var ini=(i+t)%Math.max(1,liv.length-flt+1);
-for(var x=0;x<flt;x++)arr.push(liv[(ini+x)%liv.length]);}
-else arr=liv.slice().sort(function(a,b){
-if(modo==='que')
-return(nota[b]+Math.random()*14)-(nota[a]+Math.random()*14);
-if(modo==='fri')
-return(nota[a]+Math.random()*14)-(nota[b]+Math.random()*14);
-if(modo==='irr')
-return(Math.abs(55-nota[b])+Math.random()*18)
--(Math.abs(55-nota[a])+Math.random()*18);
-return Math.random()-.5;}).slice(0,flt);
-var comp=ana.fixM.concat(arr).sort(function(a,b){return a-b;});
-if(modo==='equ'&&evalEst(comp,ana)<-18&&t<300)continue;
-var m=toMask(comp);if(!vis[m]){vis[m]=1;cnd=comp;}}
-if(cnd)jgs.push(cnd);}
-return[{nome:'PALPITES ('+jgs.length+')',
-fortes:ana.fixM,jogos:jgs}];}
-function semRepetidos(blocos,ana){
-var vis={},nota=ana.nCart;
-var liv=TODOS.filter(function(n){
-return ana.fixM.indexOf(n)<0&&ana.excM.indexOf(n)<0;});
-blocos.forEach(function(b){
-b.jogos=b.jogos.map(function(j){
-var m=toMask(j);if(!vis[m]){vis[m]=1;return j;}
-var fb=(b.fortes&&b.fortes.length&&b.fortes.length<K)
-?b.fortes:ana.fixM;
-var pc=liv.filter(function(n){return fb.indexOf(n)<0;});
-var flt=K-fb.length,mc=null,ms=-1e18;
-for(var t=0;t<200;t++){
-var ord=pc.slice().sort(function(a,c){
-return(nota[c]+Math.random()*20)
--(nota[a]+Math.random()*20);});
-var cnd=fb.concat(ord.slice(0,flt))
-.sort(function(a,c){return a-c;});
-if(vis[toMask(cnd)])continue;
-var sc=evalEst(cnd,ana)+notaJogo(cnd,nota)*.25;
-if(sc>ms){ms=sc;mc=cnd;}}
-if(mc){vis[toMask(mc)]=1;return mc;}
-return j;});});
-return blocos;}
-function mkOrd(ana,reg){
-var s={};TODOS.forEach(function(n){s[n]=Math.random()*8;});
-return function(a,b){
-var ba=reg==='inicio'?(a<=9?10:a>=17?-7:0):(a>=17?10:a<=9?-7:0);
-var bb=reg==='inicio'?(b<=9?10:b>=17?-7:0):(b>=17?10:b<=9?-7:0);
-return(ana.nOrig[b]+bb+s[b])-(ana.nOrig[a]+ba+s[a]);};}
-function montarSync(hist,usarManual,qtdCustom){
-var qAlvo=qtdCustom||QTD;
-var ana=analisar(hist,usarManual),bl;
-var qEx=Math.max(0,(25-K)-ana.excM.length);
-if(EST==='conc'){
-var q1=Math.ceil(qAlvo/2);
-bl=[blocoExclusao(ana,ana.nOrig,mkOrd(ana,'inicio'),
-qEx+8,'MELHORES OPÇÕES (Início)',q1,false),
-blocoExclusao(ana,ana.nOrig,mkOrd(ana,'final'),
-qEx+8,'MELHORES OPÇÕES (Final)',qAlvo-q1,false)];
-}else if(EST==='zonas'){
-var q=[0,0,0];for(var i=0;i<qAlvo;i++)q[i%3]++;
-var zonaOrd=function(zona){return function(a,b){
-var za=zona==='final'?a>=18:zona==='meio'?(a>=9&&a<=17):a<=8;
-var zb=zona==='final'?b>=18:zona==='meio'?(b>=9&&b<=17):b<=8;
-return(ana.nCart[b]+(zb?-35:35)+Math.random()*4)
--(ana.nCart[a]+(za?-35:35)+Math.random()*4);};};
-bl=[blocoExclusao(ana,ana.nCart,zonaOrd('final'),
-qEx+10,'BLOCO 1 (40%): Frente+Meio -> Desdobra Final',q[0],false),
-blocoExclusao(ana,ana.nCart,zonaOrd('meio'),
-qEx+10,'BLOCO 2 (40%): Frente+Final -> Desdobra Meio',q[1],false),
-blocoExclusao(ana,ana.nCart,zonaOrd('frente'),
-qEx+10,'BLOCO 3 (40%): Meio+Final -> Desdobra Frente',q[2],false)];
-}else if(EST==='mat'){
-bl=[blocoExclusao(ana,ana.nCart,
-function(a,b){return ana.nCart[b]-ana.nCart[a];},
-qEx+10,'MATADORA — Linha×Coluna + Falhas',qAlvo,true)];
-}else bl=blocoSimples(ana,EST,qAlvo);
-bl=bl.filter(function(b){return b.jogos.length;});
-return{blocos:semRepetidos(bl,ana),ana:ana};}
-  function gerar(){
-CANCELAR=false;
-var hist=lerHist();
-QTD=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value)||15));
-document.getElementById('qtd').value=QTD;
-limiteExibicao=60;salvarCfg();salvarHist();atualizarROI();
-var r=montarSync(hist,true);
-ultimoAna=r.ana;blocosGerados=r.blocos;
-try{localStorage.setItem('lf10_jogos',JSON.stringify(blocosGerados));}catch(e){}
-render(r.ana);
-document.getElementById('saida').scrollIntoView({behavior:'smooth'});}
-function restaurar(){
-try{var s=JSON.parse(localStorage.getItem('lf10_jogos')||'null');
-if(s&&s.length&&!blocosGerados.length){
-blocosGerados=s;ultimoAna=analisar(lerHist(),true);
-render(ultimoAna);}}catch(e){}}
-function bolas(j,fortes){
-return j.map(function(n){
-return '<span class="b'+(fortes.indexOf(n)>=0?' forte':'')
-+'">'+fmt(n)+'</span>';}).join('');}
-function copiarJogos(idx){
-var b=blocosGerados[idx];if(!b)return;
-var txt=b.jogos.map(function(j){return j.map(fmt).join(' ');}).join('\n');
-navigator.clipboard.writeText(txt).then(function(){
-alert(b.jogos.length+' jogos copiados!');});}
-function verMais(){limiteExibicao+=60;if(ultimoAna)render(ultimoAna);}
-function render(ana){
-var h='',total=0,mostrados=0;
-if(ana.ultimo){
-h+='<div class="box">Último concurso: <b>'
-+ana.ultimo.map(fmt).join(' ')+'</b></div>';
-var inp=document.getElementById('resultado');
-if(!inp.value)inp.value=ana.ultimo.map(fmt).join(' ');}
-h+='<div class="box"><b>ANÁLISE</b><br>'
-+'<span style="color:#00e676"><b>Quentes:</b> '
-+ana.quentes.map(fmt).join(' ')+'</span><br>'
-+'<span style="color:#93c5fd"><b>Frias:</b> '
-+ana.frias.map(fmt).join(' ')+'</span><br>'
-+'<span style="color:#f87171"><b>Falhas (3+ seguidos):</b> '
-+ana.falhas.map(fmt).join(' ')+'</span>'
-+(ana.faltam.length?'<br><span style="color:#fbc02d"><b>Faltam no ciclo:</b> '
-+ana.faltam.map(fmt).join(' ')+'</span>':'')
-+'<br><b>Linhas:</b> '+ana.lH.join(' | ')
-+'<br><b>Colunas:</b> '+ana.cH.join(' | ')+'</div>';
-blocosGerados.forEach(function(b,idx){
-total+=b.jogos.length;
-if(mostrados>=limiteExibicao)return;
-h+='<div class="bhdr">'+b.nome+' ('+b.jogos.length+')</div>';
-if(b.fortes.length)h+='<div style="font-size:11px;color:#fbc02d">Fortes em todos: '
-+b.fortes.map(fmt).join(' ')+'</div>';
-b.jogos.forEach(function(j){
-if(mostrados>=limiteExibicao)return;
-mostrados++;
-h+='<div class="jogo"><b>#'+fmt(mostrados)+'</b> '+bolas(j,b.fortes)+'</div>';});
-h+='<button class="bcop" onclick="copiarJogos('+idx+')">COPIAR BLOCO ('+b.jogos.length+' JOGOS)</button>';});
-if(total>mostrados){
-h+='<button class="bmais" onclick="verMais()">MOSTRAR MAIS ('+(total-mostrados)+' restantes)</button>';}
-document.getElementById('saida').innerHTML=h;}
-function limpar(){
-blocosGerados=[];ultimoAna=null;
-try{localStorage.removeItem('lf10_jogos');}catch(e){}
-document.getElementById('saida').innerHTML='';
-document.getElementById('simSaida').innerHTML='';
-document.getElementById('confSaida').innerHTML='';}
-function conferir(){
-var res=[];
-(document.getElementById('resultado').value.match(/\d+/g)||[])
-.map(Number).forEach(function(n){
-if(n>=1&&n<=25&&res.indexOf(n)<0)res.push(n);});
-var el=document.getElementById('confSaida');
-if(res.length!==15){el.innerHTML=
-'<span style="color:#f87171">Digite 15 dezenas.</span>';return;}
-if(!blocosGerados.length){el.innerHTML=
-'<span style="color:#f87171">Gere os jogos primeiro.</span>';return;}
-var mr=toMask(res),cont={},melhor=0,prem=0,total=0;
-blocosGerados.forEach(function(b){b.jogos.forEach(function(j){
-var p=pop(toMask(j)&mr);
-cont[p]=(cont[p]||0)+1;total++;
-if(p>melhor)melhor=p;if(p>=11)prem++;});});
-var linhas=Object.keys(cont).map(Number)
-.sort(function(a,b){return b-a;})
-.map(function(p){return p+' pts: '+cont[p];}).join(' | ');
-el.innerHTML='<b style="color:#00e676">Melhor: '+melhor
-+' pontos</b> em '+total+' jogos, '+prem
-+' premiado(s) (11+).<br>'+linhas;}
-function simular(){
-var hist=lerHist();
-if(hist.length<21){
-document.getElementById('simSaida').innerHTML='<div class="box warn">Carregue pelo menos 21 concursos para o teste cego.</div>';
-return;}
-var pts={11:0,12:0,13:0,14:0,15:0},totalJogos=0;
-for(var i=0;i<20;i++){
-var alvo=hist[i],baseTeste=hist.slice(i+1);
-var sim=montarSync(baseTeste,false,Math.min(QTD,30));
-sim.blocos.forEach(function(b){
-b.jogos.forEach(function(j){
-totalJogos++;
-var ac=j.filter(function(n){return alvo.indexOf(n)>=0;}).length;
-if(pts[ac]!==undefined)pts[ac]++;});});}
-var custo=parseFloat(document.getElementById('inpCusto').value)||1;
-var premio=(parseFloat(document.getElementById('inpPremio').value)||51)*custo;
-var gasto=totalJogos*custo,volta=pts[15]*premio;
-document.getElementById('simSaida').innerHTML=
-'<div class="box ok"><b>TESTE CEGO (20 concursos | '+totalJogos+' jogos):</b><br>'
-+'15 pts: <b>'+pts[15]+'</b> | 14: <b>'+pts[14]+'</b> | 13: <b>'+pts[13]
-+'</b> | 12: <b>'+pts[12]+'</b> | 11: <b>'+pts[11]+'</b><br>'
-+'Só contando 15 pts: gastaria R$ '+gasto.toFixed(2)
-+', voltaria R$ '+volta.toFixed(2)+'.</div>';}
-async function prova(){
-if(!blocosGerados.length){alert('Gere os jogos primeiro.');return;}
-var el=document.getElementById('simSaida');
-CANCELAR=false;
-var jogs=[];
-blocosGerados.forEach(function(b){b.jogos.forEach(function(j){
-jogs.push(toMask(j));});});
-var N=100000,passo=5000,feitos=0;
-var c15=0,c14=0,c13=0,c12=0,c11=0,soma=0;
-while(feitos<N){
-for(var s=0;s<passo;s++){
-var pool=TODOS.slice(),sort=[];
-for(var i=0;i<15;i++){
-var idx=Math.floor(Math.random()*pool.length);
-sort.push(pool.splice(idx,1)[0]);}
-var ms=toMask(sort),mel=0;
-for(var j=0;j<jogs.length;j++){
-var p=pop(jogs[j]&ms);if(p>mel)mel=p;}
-soma+=mel;
-if(mel===15)c15++;if(mel>=14)c14++;
-if(mel>=13)c13++;if(mel>=12)c12++;if(mel>=11)c11++;}
-feitos+=passo;
-el.innerHTML='<div class="box"><b>Prova rodando...</b> '
-+feitos.toLocaleString('pt-BR')+' / '+N.toLocaleString('pt-BR')+'</div>';
-await new Promise(function(r){setTimeout(r,0);});}
-function pct(x){return(x/N*100).toFixed(2)+'%';}
-function umEm(x){return x?('1 em '+Math.round(N/x).toLocaleString('pt-BR')):'não saiu';}
-el.innerHTML='<div class="box ok"><b>🧪 PROVA ('+N.toLocaleString('pt-BR')
-+' sorteios, '+jogs.length+' jogos)</b><br>'
-+'Pelo menos um <b>15</b>: '+pct(c15)+' ('+umEm(c15)+')<br>'
-+'Pelo menos um <b>14+</b>: '+pct(c14)+' ('+umEm(c14)+')<br>'
-+'Pelo menos um <b>13+</b>: '+pct(c13)+'<br>'
-+'Pelo menos um <b>12+</b>: '+pct(c12)+'<br>'
-+'Pelo menos um <b>11+</b>: '+pct(c11)+'<br>'
-+'Média do melhor jogo: '+(soma/N).toFixed(2)+' pontos</div>';}
-</script>
-</body>
-</html>
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AnalysisView from "./components/AnalysisView";
+import Config from "./components/Config";
+import Games from "./components/Games";
+import { Backtest, Checker } from "./components/Tools";
+import { Btn } from "./components/ui";
+import { analyze } from "./engine/analysis";
+import { STRATEGIES } from "./engine/strategies";
+import type { BacktestResult, GenResult, Settings } from "./engine/types";
+import { fetchHistory, load, loadHistory, loadSettings, parseHistory, store, type HistState } from "./lib/data";
+import { useWorker } from "./lib/useWorker";
+import { cn } from "./utils/cn";
+
+const TABS = ["Jogos", "Análise", "Teste cego", "Conferir"] as const;
+type Tab = (typeof TABS)[number];
+type Saved = GenResult & { cost: number; prize: number };
+type Tested = BacktestResult & { cost: number; prize: number; label: string };
+
+export default function App() {
+  const [cfg, setCfg] = useState<Settings>(loadSettings);
+  const [hist, setHist] = useState<HistState>(loadHistory);
+  const [result, setResult] = useState<Saved | null>(() => load<Saved | null>("lf10_games", null));
+  const [tested, setTested] = useState<Tested | null>(null);
+  const [tab, setTab] = useState<Tab>("Jogos");
+  const [syncing, setSyncing] = useState(false);
+
+  const { running, error, run, cancel } = useWorker();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const histRef = useRef(hist);
+  histRef.current = hist;
+
+  // Evita que requisições antigas sobrescrevam chamadas mais recentes
+  const syncIdRef = useRef(0);
+
+  const set = useCallback((p: Partial<Settings>) => setCfg((c) => ({ ...c, ...p })), []);
+  useEffect(() => store("lf10_cfg", cfg), [cfg]);
+  useEffect(() => store("lf10_hist", hist), [hist]);
+
+  const { draws, invalid } = useMemo(() => parseHistory(hist.text), [hist.text]);
+  const analysis = useMemo(() => analyze(draws, cfg.base), [draws, cfg.base]);
+
+  const sync = useCallback(async () => {
+    const currentSyncId = ++syncIdRef.current;
+    setSyncing(true);
+    const before = histRef.current.text;
+
+    try {
+      const fresh = await fetchHistory();
+      if (syncIdRef.current !== currentSyncId) return;
+
+      // Não sobrescreve o que foi digitado manualmente enquanto a busca rodava
+      if (histRef.current.text === before) {
+        setHist(fresh);
+      }
+    } catch {
+      if (syncIdRef.current !== currentSyncId) return;
+
+      setHist((h) => ({
+        ...h,
+        info: h.text.trim()
+          ? "Sem conexão: usando a base salva."
+          : "Sem acesso aos resultados: cole os concursos abaixo.",
+      }));
+    } finally {
+      if (syncIdRef.current === currentSyncId) {
+        setSyncing(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!histRef.current.manual) sync();
+  }, [sync]);
+
+  const showResults = useCallback(() => {
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, []);
+
+  const generate = () => {
+    setTab("Jogos");
+    const seed = (Math.random() * 2 ** 32) >>> 0;
+
+    run<GenResult>({ type: "generate", cfg, history: draws, seed }, (r) => {
+      const saved: Saved = { ...r, cost: cfg.cost, prize: cfg.prize };
+      setResult(saved);
+      store("lf10_games", saved);
+      showResults();
+    });
+  };
+
+  const test = (rounds: number) => {
+    setTab("Teste cego");
+    // Fallback seguro caso cfg.strategy venha inválido de cache antigo
+    const strategyName = STRATEGIES.find((s) => s.id === cfg.strategy)?.name ?? "Estratégia personalizada";
+
+    run<BacktestResult>({ type: "backtest", cfg, history: draws, rounds }, (r) => {
+      setTested({
+        ...r,
+        cost: cfg.cost,
+        prize: cfg.prize,
+        label: `${strategyName}, ${cfg.k} dezenas`,
+      });
+      showResults();
+    });
+  };
+
+  const handleClearGames = useCallback(() => {
+    setResult(null);
+    store("lf10_games", null);
+  }, []);
+
+  return (
+    <div className="mx-auto max-w-6xl px-3 pt-4 pb-28">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Lotofácil <span className="text-gold">Pro 10</span>
+          </h1>
+          <p className="text-sm text-slate-400">
+            Jogos realmente diferentes, filtros estatísticos e prova exata de cobertura.
+          </p>
+        </div>
+      </header>
+
+      <main className="grid items-start gap-4 lg:grid-cols-[400px_1fr]">
+        <Config
+          cfg={cfg}
+          set={set}
+          hist={hist}
+          setHist={setHist}
+          valid={draws.length}
+          invalid={invalid}
+          syncing={syncing}
+          onSync={sync}
+        />
+
+        <div ref={resultsRef} className="min-w-0 scroll-mt-3 space-y-3">
+          <nav
+            role="tablist"
+            aria-label="Seções de resultados"
+            className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-panel p-1"
+          >
+            {TABS.map((t) => {
+              const active = tab === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(t)}
+                  className={cn(
+                    "rounded-xl py-2 text-sm font-bold transition-colors",
+                    active ? "bg-violet-600 text-white" : "text-slate-400 hover:text-white",
+                  )}
+                >
+                  {t}
+                </button>
+              );
+            })}
+          </nav>
+
+          {error && (
+            <p role="alert" className="rounded-xl border border-rose-500 bg-rose-950 p-3 text-sm text-rose-100">
+              {error}
+            </p>
+          )}
+
+          {tab === "Jogos" && (
+            <Games
+              key={result?.createdAt ?? 0}
+              result={result}
+              cost={result?.cost ?? cfg.cost}
+              prize={result?.prize ?? cfg.prize}
+              onClear={handleClearGames}
+            />
+          )}
+          {tab === "Análise" && <AnalysisView a={analysis} />}
+          {tab === "Teste cego" && (
+            <Backtest data={tested} cfg={cfg} available={draws.length} busy={!!running} onRun={test} />
+          )}
+          {tab === "Conferir" && <Checker result={result} latest={draws[0] ?? null} />}
+
+          <p className="px-1 text-xs text-slate-500">
+            Os sorteios são aleatórios: o app organiza e diversifica jogos, mas não prevê resultados. Aposte só o que
+            pode perder. Maiores de 18 anos.
+          </p>
+        </div>
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ink/95 p-3 backdrop-blur">
+        <div className="mx-auto max-w-xl">
+          {running ? (
+            <div className="flex items-center gap-2">
+              <div
+                className="flex-1"
+                role="progressbar"
+                aria-label={running.label}
+                aria-valuenow={running.pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div className="mb-1 flex justify-between text-xs text-slate-300">
+                  <span>{running.label}</span>
+                  <span>{running.pct}%</span>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full bg-panel">
+                  <div className="h-full bg-gold transition-all" style={{ width: `${running.pct}%` }} />
+                </div>
+              </div>
+              <Btn variant="danger" onClick={cancel}>
+                Cancelar
+              </Btn>
+            </div>
+          ) : (
+            <Btn variant="gold" className="w-full py-3.5 text-lg font-extrabold" onClick={generate}>
+              Gerar {cfg.qty} {cfg.qty === 1 ? "jogo" : "jogos"} de {cfg.k} dezenas
+            </Btn>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
