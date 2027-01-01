@@ -70,7 +70,7 @@ textarea{font-size:12px;background:#07172e;color:#e2e8f0}
 <div class="roi-box">
 <div class="hdr" style="color:#fbbf24"><span class="bdg" style="background:#d97706">$</span>ROI HONESTO (15 PONTOS)</div>
 <div class="roi-grid">
-<div><label>VALOR POR CARTÃO (R$)</label><input id="inpCusto" type="number" step="0.50" min="0.10" value="1.00" oninput="atualizarROI()"></div>
+<div><label>VALOR POR CARTÃO (R$)</label><input id="inpCusto" type="number" step="0.50" min="0.10" value="1.00" oninput="atualizarROI(true)"></div>
 <div><label>PRÊMIO P/ 15 PTS (R$)</label><input id="inpPremio" type="number" step="1" min="1" value="51" oninput="atualizarROI()"></div>
 </div>
 <div class="stats" id="roiStats"></div>
@@ -91,7 +91,7 @@ textarea{font-size:12px;background:#07172e;color:#e2e8f0}
 <div class="sw" onclick="altAnn()"><div><b>OTIMIZAÇÃO DE COBERTURA</b><br><span style="font-size:10px;color:#93c5fd">ON: espalha | OFF: concentra</span></div><span class="ton" id="pAnn">ON</span></div></div>
 <div class="card"><div class="hdr"><span class="bdg">4</span>QUANTIDADE DE JOGOS (1 a 1000)</div>
 <input id="qtd" type="number" min="1" max="1000" value="15" oninput="atualizarROI()" onchange="salvarCfg()"></div>
-<button class="bgerar" id="btnGerar" onclick="gerar()">GERAR JOGOS</button>
+<div class="r2"><button class="blimp" onclick="limpar()">LIMPAR</button><button class="btest" onclick="simular()">TESTE CEGO (20 CONCURSOS)</button></div><button class="bcop" style="margin-top:7px;padding:12px" onclick="copiarTodos()">📋 COPIAR TODOS OS JOGOS</button>
 <button class="bcanc" id="btnCanc" onclick="CANCELAR=true">CANCELAR</button>
 <div class="pwrap" id="pWrap"><div class="pbar" id="pBar">0%</div></div>
 <div class="r2"><button class="blimp" onclick="limpar()">LIMPAR</button>
@@ -112,13 +112,12 @@ for(var i=1;i<=25;i++){TODOS.push(i);vol[i]=0;}
 function fmt(n){return(n<10?'0':'')+n;}
 function toMask(a){var m=0;a.forEach(function(n){m|=1<<n;});return m;}
 function pop(x){x=x-((x>>1)&0x55555555);x=(x&0x33333333)+((x>>2)&0x33333333);
-return(((x+(x>>4))&0x0F0F0F0F)*0x01010101)>>24;}
-function combN(n,r){if(r<0||r>n)return 0;if(r===0||r===n)return 1;
-if(r>n/2)r=n-r;var res=1;
-for(var i=1;i<=r;i++)res=res*(n-i+1)/i;return Math.round(res);}
-function atualizarROI(){
+function atualizarROI(recalcPremio){
 var custo=Math.max(0.01,parseFloat(document.getElementById('inpCusto').value)||1);
-var premio=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||PREMIO[K]||51);
+if(recalcPremio&&PREMIO[K]){
+  document.getElementById('inpPremio').value=(PREMIO[K]*custo).toFixed(2).replace(/\.00$/,'');
+}
+var premio=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||((PREMIO[K]||51)*custo));
 var qtd=Math.max(1,parseInt(document.getElementById('qtd').value)||1);
 var prob=combN(K,15)/3268760,custoTotal=custo*qtd;
 var ev=(premio*prob)/custo,minLucro=Math.floor(custoTotal/premio)+1;
@@ -126,6 +125,12 @@ var minEmpate=Math.ceil(custoTotal/premio);
 document.getElementById('roiStats').innerHTML=
 '<div class="stat"><b>R$ '+custoTotal.toFixed(2)+'</b><span>Custo Total ('+qtd+'x)</span></div>'+
 '<div class="stat"><b style="color:'+(ev>=1?'#00e676':'#f87171')+'">R$ '+ev.toFixed(2)+'</b><span>Retorno p/ R$ 1 ('+((ev-1)*100).toFixed(1)+'%)</span></div>'+
+'<div class="stat"><b style="color:#fbc02d">'+minLucro+'x</b><span>Acertos 15 pts p/ Lucrar</span></div>';
+var txt='<b>Matemática real ('+K+' dz):</b> Chance de <b>1 em '+(1/prob).toFixed(1)+'</b> por cartão. ';
+txt+=minLucro===1
+?'Com '+qtd+' cartões, <b>1 único acerto</b> (R$ '+premio.toFixed(2)+') paga o jogo e dá lucro de <b>R$ '+(premio-custoTotal).toFixed(2)+'</b>.'
+:'<b>1 acerto não paga a aposta.</b> Precisa cravar <b>'+minEmpate+'</b> para empatar e <b>'+minLucro+'</b> para lucrar.';
+document.getElementById('roiMsg').innerHTML=txt;}
 '<div class="stat"><b style="color:#fbc02d">'+minLucro+'x</b><span>Acertos 15 pts p/ Lucrar</span></div>';
 var txt='<b>Matemática real ('+K+' dz):</b> Chance de <b>1 em '+(1/prob).toFixed(1)+'</b> por cartão. ';
 txt+=minLucro===1
@@ -157,8 +162,7 @@ var exc=TODOS.filter(function(x){return vol[x]===2;}),msgs=[];
 if(fix.length>K-1){fix.slice(K-1).forEach(function(n){vol[n]=0;});
 msgs.push('Fixas ajustadas ao limite de '+(K-1)+'.');}
 if(exc.length>25-K){exc.slice(25-K).forEach(function(n){vol[n]=0;});
-msgs.push('Cortadas ajustadas ao limite de '+(25-K)+'.');}
-var f=0,e=0;
+validarVol();atualizarROI(!sem);if(!sem)salvarCfg();}
 TODOS.forEach(function(x){if(vol[x]===1)f++;if(vol[x]===2)e++;
 document.getElementById('vb'+x).className=
 'vb'+(vol[x]===1?' fixa':vol[x]===2?' excl':'');});
