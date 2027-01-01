@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lotofácil Pro - Motor Matemático Rigoroso</title>
+<title>Lotofácil Pro - Base Real & Matriz de Retenção</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
   body{background:#e2f1ef;padding:10px;color:#1e293b}
   .wrap{max-width:1160px;margin:0 auto}
 
-  /* Topo Compacto */
   .top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
   @media(max-width:768px){.top{grid-template-columns:1fr 1fr}}
   .box-ctrl{background:linear-gradient(180deg,#0f766e,#064e3b);border:1.5px solid #022c22;border-radius:12px;padding:8px;color:#fff;text-align:center}
@@ -18,14 +17,13 @@
   .step button{width:30px;height:30px;border-radius:50%;border:1.5px solid #5eead4;background:#042f2e;color:#fff;font-weight:900;cursor:pointer}
   .step input{width:76px;padding:4px;border-radius:8px;border:none;text-align:center;font-size:16px;font-weight:800}
   .sub-info{font-size:11px;color:#a7f3d0;margin-top:4px;font-weight:600}
-  .btn-calc{background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #0c4a6e;border-radius:12px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;padding:10px}
+  .btn-calc{background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #0c4a6e;border-radius:12px;color:#fff;font-weight:800;font-size:13px;cursor:pointer;padding:10px}
   .btn-calc:hover{filter:brightness(1.1)}
 
-  /* 2 Quadros Principais no Topo (Fixas e Falhas) */
   .main-2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
   @media(max-width:768px){.main-2-grid{grid-template-columns:1fr}}
   .hero-card{border-radius:14px;overflow:hidden;border:2px solid #1e293b;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.12)}
-  .hero-head{padding:9px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;text-transform:uppercase}
+  .hero-head{padding:9px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;text-transform:uppercase}
   .hero-fixa .hero-head{background:linear-gradient(135deg,#15803d,#064e3b)}
   .hero-fixa .hero-body{background:linear-gradient(180deg,#dcfce7,#bbf7d0)}
   .hero-falha .hero-head{background:linear-gradient(135deg,#dc2626,#7f1d1d)}
@@ -35,7 +33,6 @@
   .hero-fixa .hero-ball{background:radial-gradient(circle at 35% 30%,#22c55e,#14532d)}
   .hero-falha .hero-ball{background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d)}
 
-  /* Meio: Repetidas e Ausentes */
   .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
   @media(max-width:768px){.mid{grid-template-columns:1fr}}
   .panel{background:#fff;border:1.5px solid #0f766e;border-radius:12px;padding:8px 12px;text-align:center}
@@ -47,7 +44,6 @@
   .b-act{background:#16a34a;color:#fff}
   .radios{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;font-size:11px;font-weight:700}
 
-  /* 12 Quadros Compactos */
   .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   @media(max-width:900px){.grid12{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:500px){.grid12{grid-template-columns:1fr}}
@@ -56,10 +52,8 @@
   .c-body{padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;justify-items:center}
   .ball{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.25);transition:.2s}
 
-  /* Efeito Escuro quando falha ao mudar o concurso */
   .failed{background:#1e293b!important;color:#64748b!important;opacity:.42;transform:scale(.9);box-shadow:none!important}
 
-  /* Temas dos 12 Quadros */
   .t1 .c-head{background:#dc2626}.t1 .c-body{background:#fef2f2}.t1 .ball{background:#dc2626}
   .t2 .c-head{background:#d97706}.t2 .c-body{background:#fffbeb}.t2 .ball{background:#d97706}
   .t3 .c-head{background:#0284c7}.t3 .c-body{background:#f0f9ff}.t3 .ball{background:#0284c7}
@@ -79,10 +73,9 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- Controles Superiores -->
   <div class="top">
     <div class="box-ctrl">
-      <label>Concurso (Avance p/ Conferir)</label>
+      <label>Concurso (<span id="statusApi">Buscando Caixa...</span>)</label>
       <div class="step">
         <button onclick="mudarConc(-1)">&lt;</button>
         <input type="number" id="inConc" onchange="irConc()">
@@ -106,24 +99,24 @@
         <input type="number" id="inQtd" value="5" min="1" max="25" onchange="calcular(false)">
         <button onclick="stepVal('inQtd',1,1,25)">+</button>
       </div>
-      <div class="sub-info">Seleção Rigorosa</div>
+      <div class="sub-info">Proporção 70% Últ. / 30% Aus.</div>
     </div>
-    <button class="btn-calc" onclick="calcular(false)">⚙️ GERAR / RECALCULAR</button>
+    <button class="btn-calc" onclick="buscarResultadosReais()">🔄 BUSCAR CAIXA<br>& RECALCULAR</button>
   </div>
 
-  <!-- 2 Quadros Principais: Melhores Fixas e Melhores Falhas -->
+  <!-- 2 Quadros Principais: Fixas e Falhas -->
   <div class="main-2-grid">
     <div class="hero-card hero-fixa">
       <div class="hero-head">
-        <span>✔ Melhores para Fixar (Rigor Máximo)</span>
-        <span id="scoreFixaMedia">Score: --</span>
+        <span>✔ Melhores para Fixar</span>
+        <span id="placarFixa">Score: --</span>
       </div>
       <div class="hero-body" id="boxTopFixas"></div>
     </div>
     <div class="hero-card hero-falha">
       <div class="hero-head">
-        <span>✖ Melhores para Falhar (Exaustão / Queda)</span>
-        <span id="scoreFalhaMedia">Risco: --%</span>
+        <span>✖ Melhores para Falhar (Retenção/Queda)</span>
+        <span id="placarFalha">Risco: --%</span>
       </div>
       <div class="hero-body" id="boxTopFalhas"></div>
     </div>
@@ -148,14 +141,14 @@
     </div>
   </div>
 
-  <!-- 12 Quadros de Cruzamento -->
+  <!-- 12 Quadros -->
   <div class="grid12" id="grid12"></div>
 
-  <!-- Base Histórica Editável -->
+  <!-- Base Histórica -->
   <details>
-    <summary>📂 Colar Resultados Reais (1 linha por concurso)</summary>
+    <summary>📂 Base de Resultados (Automática da API ou Cole Manualmente)</summary>
     <textarea id="txtBase"></textarea>
-    <button class="btn-calc" style="padding:6px 12px;font-size:12px;margin-top:4px" onclick="importar()">Atualizar Base</button>
+    <button class="btn-calc" style="padding:6px 12px;font-size:12px;margin-top:4px" onclick="importar()">Aplicar Base Colada</button>
   </details>
 </div>
 
@@ -163,13 +156,40 @@
 const MIOLO=[7,8,9,12,13,14,17,18,19];
 let db=[], idx=0, topFixasCache=[], topFalhasCache=[], quadrosCache=[], catsCache={};
 
-function init(){
-  for(let i=0;i<80;i++){
+// Busca resultados reais da Lotofácil via API pública
+async function buscarResultadosReais() {
+  const statusEl = document.getElementById("statusApi");
+  statusEl.innerText = "Conectando...";
+  try {
+    const resp = await fetch("https://herokuapp.com");
+    if (!resp.ok) throw new Error("Falha na API");
+    const dados = await resp.json();
+    // Pega os últimos 105 concursos e ordena do mais antigo para o mais recente
+    const recentes = dados.slice(0, 105).reverse().map(item => ({
+      num: item.concurso,
+      dez: item.dezenas.map(Number).sort((a, b) => a - b)
+    }));
+    if (recentes.length >= 10) {
+      db = recentes;
+      document.getElementById("txtBase").value = db.map(c => `${c.num}: ${c.dez.map(n => String(n).padStart(2, '0')).join(' ')}`).join("\n");
+      idx = db.length - 1;
+      statusEl.innerText = "BASE REAL OK";
+      calcular(false);
+      return;
+    }
+  } catch (e) {
+    statusEl.innerText = "OFFLINE (Cole Base)";
+    if (db.length === 0) gerarFallback();
+  }
+}
+
+function gerarFallback() {
+  for(let i=0;i<60;i++){
     let p=Array.from({length:25},(_,k)=>k+1).sort(()=>Math.random()-.5);
-    db.push({num:3788+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
+    db.push({num:3200+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
   }
   document.getElementById("txtBase").value=db.map(c=>`${c.num}: ${c.dez.map(n=>String(n).padStart(2,'0')).join(' ')}`).join("\n");
-  idx=db.length-2;
+  idx=db.length-1;
   calcular(false);
 }
 
@@ -185,7 +205,9 @@ function importar(){
     }
   }
   if(nova.length<3) return alert("Mínimo 3 concursos válidos.");
-  db=nova; idx=db.length-2; calcular(false);
+  db=nova; idx=db.length-1;
+  document.getElementById("statusApi").innerText = "BASE MANUAL OK";
+  calcular(false);
 }
 
 function stepVal(id,d,min,max){
@@ -207,6 +229,7 @@ function irConc(){
 }
 
 function calcular(modoConferencia){
+  if(db.length < 2) return;
   const atual=db[idx], ant=db[idx-1];
   document.getElementById("inConc").value=atual.num;
   document.getElementById("lblModo").innerText=modoConferencia?"Conferindo (Escuras = Falharam)":"Projeção Gerada";
@@ -221,19 +244,25 @@ function calcular(modoConferencia){
     const qtd=Math.max(1,Math.min(25,parseInt(document.getElementById("inQtd").value)||5));
     const rec=db.slice(Math.max(0,idx+1-jan),idx+1);
     const tot=rec.length, met=Math.max(1,Math.floor(tot/2));
+    const ultimoSorteio=atual.dez;
 
     let ciclo=new Set();
     rec.forEach(c=>{c.dez.forEach(d=>ciclo.add(d)); if(ciclo.size===25) ciclo.clear();});
 
     const st=[];
     for(let d=1;d<=25;d++){
-      let ap=0, apRec=0, apAnt=0, atr=0, seq=0, gap=0, gaps=[];
+      let ap=0, apRec=0, apAnt=0, atr=0, seq=0;
+      // Taxa individual de Retenção (repetiu após sair) e Retorno (voltou após falhar)
+      let saiuAntes=0, repetiuAposSair=0, falhouAntes=0, voltouAposFalhar=0;
+
       rec.forEach((c,i)=>{
-        if(c.dez.includes(d)){
-          ap++;
-          i>=tot-met?apRec++:apAnt++;
-          gaps.push(gap); gap=0;
-        } else { gap++; }
+        const saiu = c.dez.includes(d);
+        if(saiu){ap++; i>=tot-met?apRec++:apAnt++;}
+        if(i < tot - 1){
+          const saiuProx = rec[i+1].dez.includes(d);
+          if(saiu){ saiuAntes++; if(saiuProx) repetiuAposSair++; }
+          else { falhouAntes++; if(saiuProx) voltouAposFalhar++; }
+        }
       });
 
       for(let i=tot-1;i>=0;i--){
@@ -241,49 +270,52 @@ function calcular(modoConferencia){
         else{if(seq===0)atr++;else break;}
       }
 
-      // Desvio Padrão de Intervalo (Regularidade)
-      const medGap=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:tot;
-      const dp=gaps.length?Math.sqrt(gaps.reduce((a,v)=>a+Math.pow(v-medGap,2),0)/gaps.length):2;
-
       const freq=(ap/tot)*100;
       const mom=(apRec/met)*100 - ((tot-met)>0?(apAnt/(tot-met))*100:0);
+      const taxaRetencao = saiuAntes > 0 ? (repetiuAposSair / saiuAntes) * 100 : 60;
+      const taxaRetorno = falhouAntes > 0 ? (voltouAposFalhar / falhouAntes) * 100 : 60;
       const faltaCiclo=!ciclo.has(d);
+      const saiuUltimo=ultimoSorteio.includes(d);
 
-      // Score Matemático Rigoroso para Fixar (5 Fatores)
-      const scoreFix=(freq*0.40) + (mom*0.30) + (faltaCiclo?25:0) + (atr===1&&freq>=60?16:0) + (dp<=1.25&&freq>=55?12:0) - (seq>=5?seq*5:0);
-
-      // Índice de Risco de Falha (Exaustão + Queda + Baixa Frequência + Irregularidade)
-      let probFal=((100-freq)*0.42) + (seq>=4?seq*8:0) + (mom<0?Math.abs(mom)*0.32:0) + (dp>1.6?8:0) - (faltaCiclo?20:0);
-      probFal=Math.min(92,Math.max(10,probFal));
-
-      st.push({d,freq,atr,seq,mom,dp,scoreFix,probFal,miolo:MIOLO.includes(d),par:d%2===0});
-    }
-
-    // Seleção Rigorosa das N Melhores Fixas com trava de equilíbrio Par/Ímpar
-    const ordFix=[...st].sort((a,b)=>b.scoreFix-a.scoreFix);
-    const selFix=[];
-    let pCnt=0, maxPI=Math.ceil(qtd*0.65);
-    for(let item of ordFix){
-      if(selFix.length>=qtd) break;
-      if(qtd>=3){
-        if(item.par && pCnt>=maxPI) continue;
-        if(!item.par && (selFix.length-pCnt)>=maxPI) continue;
+      // Score para Fixar: usa Taxa de Retenção real se saiu no último, ou Taxa de Retorno se está ausente
+      let scoreFix = (freq * 0.35) + (mom * 0.20) + (faltaCiclo ? 35 : 0);
+      if (saiuUltimo) {
+        scoreFix += (taxaRetencao * 0.45) - (seq >= 4 ? seq * 7 : 0);
+      } else {
+        scoreFix += (taxaRetorno * 0.45) + (atr >= 2 ? 12 : 0);
       }
-      selFix.push(item);
-      if(item.par) pCnt++;
-    }
-    topFixasCache=selFix.sort((a,b)=>a.d-b.d);
 
-    // Seleção Rigorosa das N Melhores Falhas (sem colidir com as Fixas)
-    const fixIds=topFixasCache.map(x=>x.d);
-    const ordFal=[...st].filter(x=>!fixIds.includes(x.d)).sort((a,b)=>b.probFal-a.probFal);
-    topFalhasCache=ordFal.slice(0,qtd).sort((a,b)=>a.d-b.d);
+      // Probabilidade Real de Falhar no Próximo Concurso
+      let probFal = 0;
+      if (saiuUltimo) {
+        // Se saiu no último, a chance de falhar é o inverso da Taxa de Retenção + exaustão
+        probFal = (100 - taxaRetencao) * 0.65 + (seq >= 3 ? seq * 8 : 0) + (mom < 0 ? Math.abs(mom) * 0.2 : 0);
+      } else {
+        // Se está ausente, a chance de continuar falhando é o inverso da Taxa de Retorno
+        probFal = (100 - taxaRetorno) * 0.65 - (faltaCiclo ? 40 : 0) - (atr >= 2 ? 15 : 0);
+      }
+      probFal = Math.min(95, Math.max(8, probFal));
+
+      st.push({d,freq,atr,seq,mom,scoreFix,probFal,saiuUltimo,miolo:MIOLO.includes(d),par:d%2===0});
+    }
+
+    // Melhores Fixas
+    topFixasCache = [...st].sort((a,b)=>b.scoreFix-a.scoreFix).slice(0,qtd).sort((a,b)=>a.d-b.d);
+
+    // Melhores Falhas: Respeita proporção real (~70% vindas das 15 do último concurso e ~30% das 10 ausentes)
+    const fixIds = topFixasCache.map(x=>x.d);
+    const candidatas = st.filter(x=>!fixIds.includes(x.d));
+    const falhasDoUltimo = candidatas.filter(x=>x.saiuUltimo).sort((a,b)=>b.probFal-a.probFal);
+    const falhasDasAusentes = candidatas.filter(x=>!x.saiuUltimo).sort((a,b)=>b.probFal-a.probFal);
+
+    const qtdUlt = Math.ceil(qtd * 0.7);
+    const qtdAus = qtd - qtdUlt;
+    topFalhasCache = [...falhasDoUltimo.slice(0, qtdUlt), ...falhasDasAusentes.slice(0, qtdAus)].sort((a,b)=>a.d-b.d);
 
     const med=(a,k)=>a.length?(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1):"0.0";
-    document.getElementById("scoreFixaMedia").innerText=`Score: ${med(topFixasCache,'scoreFix')} pts`;
-    document.getElementById("scoreFalhaMedia").innerText=`Risco: ${med(topFalhasCache,'probFal')}%`;
+    document.getElementById("placarFixa").innerText=`Score: ${med(topFixasCache,'scoreFix')} pts`;
+    document.getElementById("placarFalha").innerText=`Risco Falha: ${med(topFalhasCache,'probFal')}%`;
 
-    // Montagem dos 12 Quadros
     const falDesc=[...st].sort((a,b)=>b.probFal-a.probFal);
     const fAlta=falDesc.slice(0,qtd);
     const fMed=falDesc.slice(5,5+qtd);
@@ -315,6 +347,10 @@ function calcular(modoConferencia){
     ];
   } else {
     catsCache.aus=aus;
+    const acertouFixas = topFixasCache.filter(x => atual.dez.includes(x.d)).length;
+    const acertouFalhas = topFalhasCache.filter(x => !atual.dez.includes(x.d)).length;
+    document.getElementById("placarFixa").innerText = `Acertou: ${acertouFixas}/${topFixasCache.length}`;
+    document.getElementById("placarFalha").innerText = `Falharam: ${acertouFalhas}/${topFalhasCache.length}`;
   }
 
   renderAus();
@@ -333,12 +369,12 @@ function renderAus(){
 function renderHeroQuadros(conferir, sorteioAtual){
   document.getElementById("boxTopFixas").innerHTML=topFixasCache.map(x=>{
     const falhou = conferir && !sorteioAtual.includes(x.d);
-    return `<div class="hero-ball ${falhou?'failed':''}" title="Score: ${x.scoreFix.toFixed(1)}">${String(x.d).padStart(2,'0')}</div>`;
+    return `<div class="hero-ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
   }).join("");
 
   document.getElementById("boxTopFalhas").innerHTML=topFalhasCache.map(x=>{
     const falhou = conferir && !sorteioAtual.includes(x.d);
-    return `<div class="hero-ball ${falhou?'failed':''}" title="Risco Falha: ${x.probFal.toFixed(1)}%">${String(x.d).padStart(2,'0')}</div>`;
+    return `<div class="hero-ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
   }).join("");
 }
 
@@ -356,7 +392,7 @@ function renderQuadros(conferir, sorteioAtual){
   `).join("");
 }
 
-init();
+buscarResultadosReais();
 </script>
 </body>
 </html>
