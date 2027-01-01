@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gerador Lotofácil Pro v8.6 • Nota 10</title>
+<title>Gerador Lotofácil Pro v8.8 • Definitivo</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{margin:0;padding:10px;background:radial-gradient(circle at top,#0a2548,#030b17);color:#fff}
@@ -28,7 +28,7 @@ textarea{font-size:12px;background:#07172e;color:#e2e8f0;border-color:#2563eb}
 .btipo{background:#132640;border:1.5px solid #4876ad;border-radius:9px;padding:9px 4px;font-size:11px;font-weight:800;text-align:center;cursor:pointer}
 .btipo.ativo{background:#00a152;color:#032412}
 .btipo.dest{border-color:#fbc02d}
-.sw{display:flex;justify-content:space-between;align-items:center;background:#071933;border:1.5px solid #2563eb;border-radius:10px;padding:8px 10px;margin-top:7px;cursor:pointer;font-size:11.5px}
+.sw{display:flex;justify-content:space-between;align-items:center;background:#071933;border:1.5px solid #2563eb;border-radius:10px;padding:8px 10px;margin-top:7px;cursor:pointer;font-size:11.5px;user-select:none}
 .ton{background:#00a152;color:#032211;padding:5px 10px;border-radius:14px;font-weight:900}
 .toff{background:#1e293b;color:#94a3b8;padding:5px 10px;border-radius:14px;font-weight:900}
 .bgerar{width:100%;background:linear-gradient(180deg,#00e676,#00a854);border:2px solid #b9f6ca;color:#032211;border-radius:11px;padding:13px;font-size:16px;font-weight:900;cursor:pointer}
@@ -62,18 +62,18 @@ textarea{font-size:12px;background:#07172e;color:#e2e8f0;border-color:#2563eb}
 <body>
 <div class="app">
 <div class="banner"><div class="t1">GERADOR DE</div><div class="t2">PALPITES</div>
-<div class="pill">LOTOFÁCIL PRO v8.6 • PROVA EXATA & ROI HONESTO</div></div>
+<div class="pill">LOTOFÁCIL PRO v8.8 • PROVA EXATA & ROI HONESTO</div></div>
 
 <div class="card"><div class="hdr"><span class="bdg">1</span>QUANTAS DEZENAS? (15 a 23)</div>
-<input id="inpDez" type="number" min="15" max="23" value="21" onchange="sincDez(this.value)">
+<input id="inpDez" type="number" min="15" max="23" value="21" oninput="sincDez(this.value)" onchange="sincDez(this.value)">
 <div class="row" id="dezChips"></div>
 <div id="avisoVol" style="font-size:11px;color:#fbbf24;margin-top:5px"></div></div>
 
 <div class="roi-box">
 <div class="hdr" style="color:#fbbf24"><span class="bdg" style="background:#d97706">$</span>PAINEL DE ROI HONESTO (15 PONTOS)</div>
 <div class="roi-grid">
-<div><label>VALOR POR CARTÃO (R$)</label><input id="inpCusto" type="number" step="0.50" min="0.10" value="1.00" oninput="atualizarROI()"></div>
-<div><label>PRÊMIO P/ 15 PTS (R$)</label><input id="inpPremio" type="number" step="1" min="1" value="51" oninput="atualizarROI()"></div>
+<div><label>VALOR POR CARTÃO (R$)</label><input id="inpCusto" type="number" step="0.50" min="0.10" value="1.00" oninput="atualizarROI();salvarCfg()"></div>
+<div><label>PRÊMIO P/ 15 PTS (R$)</label><input id="inpPremio" type="number" step="1" min="1" value="51" oninput="atualizarROI();salvarCfg()"></div>
 </div>
 <div class="stats" id="roiStats"></div>
 <div class="roi-msg" id="roiMsg"></div>
@@ -96,7 +96,7 @@ textarea{font-size:12px;background:#07172e;color:#e2e8f0;border-color:#2563eb}
 <div class="sw" onclick="altAnn()"><div><b>🧬 OTIMIZAÇÃO DE COBERTURA</b><br><span style="font-size:10px;color:#93c5fd">ON: espalha acertos | OFF: concentra vários juntos</span></div><span class="ton" id="pAnn">ON</span></div></div>
 
 <div class="card"><div class="hdr"><span class="bdg">4</span>QUANTIDADE DE JOGOS (1 a 1000)</div>
-<input id="qtd" type="number" min="1" max="1000" value="15" oninput="atualizarROI()" onchange="salvarCfg()"></div>
+<input id="qtd" type="number" min="1" max="1000" value="15" oninput="atualizarROI();salvarCfg()"></div>
 
 <button class="bgerar" id="btnGerar" onclick="gerar()">GERAR JOGOS</button>
 <button class="bcanc" id="btnCanc" onclick="CANCELAR=true">CANCELAR</button>
@@ -128,40 +128,73 @@ function combN(n,r){
 }
 
 function atualizarROI(){
-  var custo=Math.max(0.01,parseFloat(document.getElementById('inpCusto').value)||1);
-  var premio=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||PREMIO[K]||51);
-  var qtd=Math.max(1,parseInt(document.getElementById('qtd').value)||1);
-  var prob=combN(K,15)/3268760,custoTotal=custo*qtd;
-  var ev=(premio*prob)/custo,minLucro=Math.floor(custoTotal/premio)+1;
+  var cVal=parseFloat(String(document.getElementById('inpCusto').value).replace(',','.'));
+  var pVal=parseFloat(String(document.getElementById('inpPremio').value).replace(',','.'));
+  var qVal=parseInt(document.getElementById('qtd').value,10);
+  var custo=(isNaN(cVal)||cVal<=0)?1:cVal;
+  var premio=(isNaN(pVal)||pVal<=0)?(PREMIO[K]||51):pVal;
+  var qtd=(isNaN(qVal)||qVal<1)?1:qVal;
+
+  var prob=combN(K,15)/3268760;
+  var custoTotal=custo*qtd;
+  var ev=(premio*prob)/custo;
+  var minLucro=Math.floor(custoTotal/premio)+1;
   var minEmpate=Math.ceil(custoTotal/premio);
+
   document.getElementById('roiStats').innerHTML=
     '<div class="stat"><b>R$ '+custoTotal.toFixed(2)+'</b><span>Custo Total ('+qtd+'x)</span></div>'+
     '<div class="stat"><b style="color:'+(ev>=1?'#00e676':'#f87171')+'">R$ '+ev.toFixed(2)+'</b><span>Retorno p/ R$ 1 ('+((ev-1)*100).toFixed(1)+'%)</span></div>'+
     '<div class="stat"><b style="color:#fbc02d">'+minLucro+'x</b><span>Acertos 15 pts p/ Lucrar</span></div>';
+
   var txt='<b>Matemática real ('+K+' dz):</b> Chance de <b>1 em '+(1/prob).toFixed(1)+'</b> por cartão. ';
-  txt+=minLucro===1
-    ?'Com '+qtd+' cartões, <b>1 único acerto</b> (R$ '+premio.toFixed(2)+') paga o jogo e dá lucro líquido de <b>R$ '+(premio-custoTotal).toFixed(2)+'</b>.'
-    :'Como o custo (R$ '+custoTotal.toFixed(2)+') passa de 1 prêmio (R$ '+premio.toFixed(2)+'), <b>1 acerto não paga a aposta</b>. Precisa cravar <b>'+minEmpate+'</b> no mesmo concurso para empatar e <b>'+minLucro+'</b> para lucrar.';
+  if(minLucro===1){
+    txt+='Com '+qtd+' cartões, <b>1 único acerto</b> (R$ '+premio.toFixed(2)+') paga o jogo e dá lucro líquido de <b>R$ '+(premio-custoTotal).toFixed(2)+'</b>.';
+  }else{
+    txt+='Como o custo (R$ '+custoTotal.toFixed(2)+') passa de 1 prêmio (R$ '+premio.toFixed(2)+'), <b>1 acerto não paga a aposta</b>. Precisa cravar <b>'+minEmpate+'</b> no mesmo concurso para empatar e <b>'+minLucro+'</b> para lucrar.';
+  }
   document.getElementById('roiMsg').innerHTML=txt;
 }
 
-function salvarCfg(){try{localStorage.setItem('lf86_cfg',JSON.stringify({
-  K:K,QTD:+document.getElementById('qtd').value||15,
-  BASE:+document.getElementById('inpBase').value||30,
-  CUSTO:+document.getElementById('inpCusto').value||1,
-  PREMIO:+document.getElementById('inpPremio').value||51,
-  EST:EST,RIGOR:RIGOR,ANN:ANN,vol:vol}));}catch(e){}}
-function salvarHist(){try{localStorage.setItem('lf86_hist',JSON.stringify({
-  linhas:document.getElementById('hist').value,info:'Base salva no aparelho'}));}catch(e){}}
+function salvarCfg(){
+  try{
+    localStorage.setItem('lf88_cfg',JSON.stringify({
+      K:K,
+      QTD:parseInt(document.getElementById('qtd').value,10)||15,
+      BASE:parseInt(document.getElementById('inpBase').value,10)||30,
+      CUSTO:parseFloat(String(document.getElementById('inpCusto').value).replace(',','.'))||1,
+      PREMIO:parseFloat(String(document.getElementById('inpPremio').value).replace(',','.'))||51,
+      EST:EST,RIGOR:RIGOR,ANN:ANN,vol:vol
+    }));
+  }catch(e){}
+}
+
+function salvarHist(){
+  try{
+    localStorage.setItem('lf88_hist',JSON.stringify({
+      linhas:document.getElementById('hist').value,
+      info:'Base salva no aparelho'
+    }));
+  }catch(e){}
+}
+
 function atualizarSw(){
   var a=document.getElementById('pRigor'),b=document.getElementById('pAnn');
   a.textContent=RIGOR?'ON':'OFF';a.className=RIGOR?'ton':'toff';
-  b.textContent=ANN?'ON':'OFF';b.className=ANN?'ton':'toff';}
+  b.textContent=ANN?'ON':'OFF';b.className=ANN?'ton':'toff';
+}
+
 function altRigor(){RIGOR=!RIGOR;atualizarSw();salvarCfg();}
 function altAnn(){ANN=!ANN;atualizarSw();salvarCfg();}
-function escolherEst(e,sem){EST=e;
-  TIPOS.forEach(function(t){document.getElementById('est-'+t[0]).classList.toggle('ativo',t[0]===e);});
-  if(!sem)salvarCfg();}
+
+function escolherEst(e,sem){
+  EST=e;
+  TIPOS.forEach(function(t){
+    var el=document.getElementById('est-'+t[0]);
+    if(el)el.classList.toggle('ativo',t[0]===e);
+  });
+  if(!sem)salvarCfg();
+}
+
 function validarVol(){
   var fix=TODOS.filter(function(x){return vol[x]===1;});
   var exc=TODOS.filter(function(x){return vol[x]===2;}),msgs=[];
@@ -170,22 +203,36 @@ function validarVol(){
   if(exc.length>25-K){exc.slice(25-K).forEach(function(n){vol[n]=0;});
     msgs.push('Cortadas ajustadas ao limite de '+(25-K)+'.');}
   var f=0,e=0;
-  TODOS.forEach(function(x){if(vol[x]===1)f++;if(vol[x]===2)e++;
-    document.getElementById('vb'+x).className='vb'+(vol[x]===1?' fixa':vol[x]===2?' excl':'');});
+  TODOS.forEach(function(x){
+    if(vol[x]===1)f++;if(vol[x]===2)e++;
+    document.getElementById('vb'+x).className='vb'+(vol[x]===1?' fixa':vol[x]===2?' excl':'');
+  });
   document.getElementById('contVol').textContent=f+' fixas | '+e+' cortadas';
-  document.getElementById('avisoVol').textContent=msgs.join(' ');}
-function clicBola(n){vol[n]=(vol[n]+1)%3;
+  document.getElementById('avisoVol').textContent=msgs.join(' ');
+}
+
+function clicBola(n){
+  vol[n]=(vol[n]+1)%3;
   var f=TODOS.filter(function(x){return vol[x]===1;}).length;
   var e=TODOS.filter(function(x){return vol[x]===2;}).length;
   if(vol[n]===1&&f>K-1)vol[n]=2;
   if(vol[n]===2&&e>25-K)vol[n]=0;
-  validarVol();salvarCfg();}
+  validarVol();salvarCfg();
+}
+
 function limparVol(){TODOS.forEach(function(n){vol[n]=0;});validarVol();salvarCfg();}
-function sincDez(v,sem){K=Math.max(15,Math.min(23,parseInt(v)||21));
+
+function sincDez(v,sem){
+  var parsed=parseInt(v,10);
+  if(isNaN(parsed))return;
+  K=Math.max(15,Math.min(23,parsed));
   document.getElementById('inpDez').value=K;
   for(var i=15;i<=23;i++)document.getElementById('chip'+i).className='chip'+(i===K?' sel':'');
   if(!sem&&PREMIO[K])document.getElementById('inpPremio').value=PREMIO[K];
-  validarVol();atualizarROI();if(!sem)salvarCfg();}
+  validarVol();
+  atualizarROI();
+  if(!sem)salvarCfg();
+}
 
 (function(){
   var h='',v='',t='';
@@ -194,11 +241,14 @@ function sincDez(v,sem){K=Math.max(15,Math.min(23,parseInt(v)||21));
   for(var n=1;n<=25;n++)v+='<div class="vb" id="vb'+n+'" onclick="clicBola('+n+')">'+fmt(n)+'</div>';
   document.getElementById('volManual').innerHTML=v;
   TIPOS.forEach(function(x){
-    t+='<div class="btipo'+(['conc','zonas','mat'].indexOf(x[0])>=0?' dest':'')+'" id="est-'+x[0]+'" onclick="escolherEst(\''+x[0]+'\')">'+x[1]+'</div>';});
+    t+='<div class="btipo'+(['conc','zonas','mat'].indexOf(x[0])>=0?' dest':'')+'" id="est-'+x[0]+'" onclick="escolherEst(\''+x[0]+'\')">'+x[1]+'</div>';
+  });
   document.getElementById('tipos').innerHTML=t;
   escolherEst('conc',true);
-  try{var c=JSON.parse(localStorage.getItem('lf86_cfg')||'null');
-    if(c){if(c.vol)vol=c.vol;
+  try{
+    var c=JSON.parse(localStorage.getItem('lf88_cfg')||'null');
+    if(c){
+      if(c.vol)vol=c.vol;
       if(c.QTD)document.getElementById('qtd').value=c.QTD;
       if(c.BASE)document.getElementById('inpBase').value=c.BASE;
       if(c.CUSTO)document.getElementById('inpCusto').value=c.CUSTO;
@@ -207,8 +257,12 @@ function sincDez(v,sem){K=Math.max(15,Math.min(23,parseInt(v)||21));
       if(typeof c.ANN==='boolean')ANN=c.ANN;
       atualizarSw();
       if(c.EST)escolherEst(c.EST,true);
-      if(c.K)sincDez(c.K,true);}}catch(e){}
-  validarVol();atualizarROI();buscar();
+      if(c.K)sincDez(c.K,true);
+    }
+  }catch(e){}
+  validarVol();
+  atualizarROI();
+  buscar();
 })();
 
 async function fetchCaixaBlindado(url,modoProxy){
@@ -224,9 +278,13 @@ async function fetchCaixaBlindado(url,modoProxy){
 
 async function buscar(){
   var st=document.getElementById('status');
-  try{var cache=JSON.parse(localStorage.getItem('lf86_hist')||'null');
-    if(cache&&cache.linhas){document.getElementById('hist').value=cache.linhas;
-      st.textContent=cache.info||'Base offline.';}}catch(e){}
+  try{
+    var cache=JSON.parse(localStorage.getItem('lf88_hist')||'null');
+    if(cache&&cache.linhas){
+      document.getElementById('hist').value=cache.linhas;
+      st.textContent=cache.info||'Base offline.';
+    }
+  }catch(e){}
   st.textContent=document.getElementById('hist').value.trim()
     ?st.textContent.replace(' (sincronizando...)','')+' (sincronizando...)'
     :'Buscando na Caixa...';
@@ -235,7 +293,7 @@ async function buscar(){
   if(!u){modoAtivo=1;u=await fetchCaixaBlindado(api,1);}
   if(!u){modoAtivo=2;u=await fetchCaixaBlindado(api,2);}
   if(u&&u.numero&&Array.isArray(u.listaDezenas)){
-    var num=parseInt(u.numero),reqs=[Promise.resolve(u)];
+    var num=parseInt(u.numero,10),reqs=[Promise.resolve(u)];
     for(var b=1;b<=29;b++)reqs.push(fetchCaixaBlindado(api+(num-b),modoAtivo));
     var resps=await Promise.all(reqs);
     var novas=resps.filter(function(x){return x&&Array.isArray(x.listaDezenas);})
@@ -248,7 +306,7 @@ async function buscar(){
       +(u.dataApuracao?' de '+u.dataApuracao:'')+' ('+unidas.length+' salvos)';
     document.getElementById('hist').value=txt;
     st.textContent=info;
-    try{localStorage.setItem('lf86_hist',JSON.stringify({linhas:txt,info:info}));}catch(e){}
+    try{localStorage.setItem('lf88_hist',JSON.stringify({linhas:txt,info:info}));}catch(e){}
     return;
   }
   st.textContent=document.getElementById('hist').value.trim().length>20
@@ -257,7 +315,7 @@ async function buscar(){
 }
 
 function lerHist(){
-  var lim=Math.max(3,Math.min(100,parseInt(document.getElementById('inpBase').value)||30));
+  var lim=Math.max(3,Math.min(100,parseInt(document.getElementById('inpBase').value,10)||30));
   document.getElementById('inpBase').value=lim;
   return document.getElementById('hist').value.split('\n').map(function(l){
     var u=[];(l.match(/\d+/g)||[]).map(Number).forEach(function(n){
@@ -534,8 +592,8 @@ function setProg(pct,ativo,txt){
 
 function renderizarSaida(){
   var tot=0;blocosGerados.forEach(function(b){tot+=b.jogos.length;});
-  var custo=Math.max(0.01,parseFloat(document.getElementById('inpCusto').value)||1);
-  var premio=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||PREMIO[K]||51);
+  var custo=Math.max(0.01,parseFloat(String(document.getElementById('inpCusto').value).replace(',','.'))||1);
+  var premio=Math.max(0.01,parseFloat(String(document.getElementById('inpPremio').value).replace(',','.'))||PREMIO[K]||51);
   var html='<div class="box ok"><b>✅ '+tot+' JOGOS DE '+K+' DEZENAS (Custo: R$ '+(tot*custo).toFixed(2)+')</b>';
 
   if(ultimaProva&&!ultimaProva.grande){
@@ -585,8 +643,8 @@ function verMais(){
 
 function gerar(){
   CANCELAR=false;limiteExibicao=60;
-  K=Math.max(15,Math.min(23,parseInt(document.getElementById('inpDez').value)||21));
-  QTD=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value)||15));
+  K=Math.max(15,Math.min(23,parseInt(document.getElementById('inpDez').value,10)||21));
+  QTD=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value,10)||15));
   document.getElementById('inpDez').value=K;
   document.getElementById('qtd').value=QTD;
   salvarCfg();setProg(10,true,'MONTANDO');
@@ -629,9 +687,9 @@ function simular(){
   var hist=lerHist();
   if(hist.length<5){
     document.getElementById('simSaida').innerHTML='<div class="box warn">⚠️ Cole pelo menos 5 concursos para simular.</div>';return;}
-  var custo=Math.max(0.01,parseFloat(document.getElementById('inpCusto').value)||1);
-  var premio=Math.max(0.01,parseFloat(document.getElementById('inpPremio').value)||PREMIO[K]||51);
-  var qSim=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value)||15));
+  var custo=Math.max(0.01,parseFloat(String(document.getElementById('inpCusto').value).replace(',','.'))||1);
+  var premio=Math.max(0.01,parseFloat(String(document.getElementById('inpPremio').value).replace(',','.'))||PREMIO[K]||51);
+  var qSim=Math.max(1,Math.min(1000,parseInt(document.getElementById('qtd').value,10)||15));
   var testes=Math.min(20,hist.length-3),ac15=0,ac15Ale=0,totC=0;
   for(var t=0;t<testes;t++){
     var alvo=toMask(hist[t]),sub=hist.slice(t+1);
