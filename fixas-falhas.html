@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lotofácil Pro Compacto</title>
+<title>Lotofácil Pro - Motor Matemático Rigoroso</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
   body{background:#e2f1ef;padding:10px;color:#1e293b}
-  .wrap{max-width:1100px;margin:0 auto}
+  .wrap{max-width:1160px;margin:0 auto}
+
   /* Topo Compacto */
   .top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
   @media(max-width:768px){.top{grid-template-columns:1fr 1fr}}
@@ -19,6 +20,20 @@
   .sub-info{font-size:11px;color:#a7f3d0;margin-top:4px;font-weight:600}
   .btn-calc{background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #0c4a6e;border-radius:12px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;padding:10px}
   .btn-calc:hover{filter:brightness(1.1)}
+
+  /* 2 Quadros Principais no Topo (Fixas e Falhas) */
+  .main-2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media(max-width:768px){.main-2-grid{grid-template-columns:1fr}}
+  .hero-card{border-radius:14px;overflow:hidden;border:2px solid #1e293b;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.12)}
+  .hero-head{padding:9px 14px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;text-transform:uppercase}
+  .hero-fixa .hero-head{background:linear-gradient(135deg,#15803d,#064e3b)}
+  .hero-fixa .hero-body{background:linear-gradient(180deg,#dcfce7,#bbf7d0)}
+  .hero-falha .hero-head{background:linear-gradient(135deg,#dc2626,#7f1d1d)}
+  .hero-falha .hero-body{background:linear-gradient(180deg,#fee2e2,#fecaca)}
+  .hero-body{padding:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:64px;align-items:center}
+  .hero-ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 3px 5px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.35);transition:.2s}
+  .hero-fixa .hero-ball{background:radial-gradient(circle at 35% 30%,#22c55e,#14532d)}
+  .hero-falha .hero-ball{background:radial-gradient(circle at 35% 30%,#ef4444,#7f1d1d)}
 
   /* Meio: Repetidas e Ausentes */
   .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -40,11 +55,11 @@
   .c-head{padding:7px 10px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
   .c-body{padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;justify-items:center}
   .ball{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.25);transition:.2s}
-  
-  /* Bola Escura quando falha ao avançar o concurso */
-  .ball.failed{background:#1e293b!important;color:#64748b!important;opacity:.45;transform:scale(.9)}
 
-  /* Cores dos Quadros */
+  /* Efeito Escuro quando falha ao mudar o concurso */
+  .failed{background:#1e293b!important;color:#64748b!important;opacity:.42;transform:scale(.9);box-shadow:none!important}
+
+  /* Temas dos 12 Quadros */
   .t1 .c-head{background:#dc2626}.t1 .c-body{background:#fef2f2}.t1 .ball{background:#dc2626}
   .t2 .c-head{background:#d97706}.t2 .c-body{background:#fffbeb}.t2 .ball{background:#d97706}
   .t3 .c-head{background:#0284c7}.t3 .c-body{background:#f0f9ff}.t3 .ball{background:#0284c7}
@@ -64,6 +79,7 @@
 </head>
 <body>
 <div class="wrap">
+  <!-- Controles Superiores -->
   <div class="top">
     <div class="box-ctrl">
       <label>Concurso (Avance p/ Conferir)</label>
@@ -84,17 +100,36 @@
       <div class="sub-info">Base de Cruzamento</div>
     </div>
     <div class="box-ctrl">
-      <label>Qtd. Dezenas (1-25)</label>
+      <label>Qtd. Fixas / Falhas (1-25)</label>
       <div class="step">
         <button onclick="stepVal('inQtd',-1,1,25)">-</button>
-        <input type="number" id="inQtd" value="10" min="1" max="25" onchange="calcular(false)">
+        <input type="number" id="inQtd" value="5" min="1" max="25" onchange="calcular(false)">
         <button onclick="stepVal('inQtd',1,1,25)">+</button>
       </div>
-      <div class="sub-info">Por Quadro</div>
+      <div class="sub-info">Seleção Rigorosa</div>
     </div>
     <button class="btn-calc" onclick="calcular(false)">⚙️ GERAR / RECALCULAR</button>
   </div>
 
+  <!-- 2 Quadros Principais: Melhores Fixas e Melhores Falhas -->
+  <div class="main-2-grid">
+    <div class="hero-card hero-fixa">
+      <div class="hero-head">
+        <span>✔ Melhores para Fixar (Rigor Máximo)</span>
+        <span id="scoreFixaMedia">Score: --</span>
+      </div>
+      <div class="hero-body" id="boxTopFixas"></div>
+    </div>
+    <div class="hero-card hero-falha">
+      <div class="hero-head">
+        <span>✖ Melhores para Falhar (Exaustão / Queda)</span>
+        <span id="scoreFalhaMedia">Risco: --%</span>
+      </div>
+      <div class="hero-body" id="boxTopFalhas"></div>
+    </div>
+  </div>
+
+  <!-- Repetidas e Ausentes -->
   <div class="mid">
     <div class="panel">
       <h3 id="titRep">Repetidas & Resultado</h3>
@@ -113,8 +148,10 @@
     </div>
   </div>
 
+  <!-- 12 Quadros de Cruzamento -->
   <div class="grid12" id="grid12"></div>
 
+  <!-- Base Histórica Editável -->
   <details>
     <summary>📂 Colar Resultados Reais (1 linha por concurso)</summary>
     <textarea id="txtBase"></textarea>
@@ -124,7 +161,7 @@
 
 <script>
 const MIOLO=[7,8,9,12,13,14,17,18,19];
-let db=[], idx=0, quadrosCache=[], catsCache={};
+let db=[], idx=0, topFixasCache=[], topFalhasCache=[], quadrosCache=[], catsCache={};
 
 function init(){
   for(let i=0;i<80;i++){
@@ -132,7 +169,7 @@ function init(){
     db.push({num:3788+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
   }
   document.getElementById("txtBase").value=db.map(c=>`${c.num}: ${c.dez.map(n=>String(n).padStart(2,'0')).join(' ')}`).join("\n");
-  idx=db.length-2; // Penúltimo para você já testar avançar para o último
+  idx=db.length-2;
   calcular(false);
 }
 
@@ -160,7 +197,6 @@ function stepVal(id,d,min,max){
 function mudarConc(d){
   if(idx+d<1||idx+d>=db.length) return;
   idx+=d;
-  // Ao avançar (+1), mantém a projeção anterior e escurece quem falhou!
   calcular(d>0);
 }
 
@@ -173,7 +209,7 @@ function irConc(){
 function calcular(modoConferencia){
   const atual=db[idx], ant=db[idx-1];
   document.getElementById("inConc").value=atual.num;
-  document.getElementById("lblModo").innerText=modoConferencia?"Modo: Conferindo (Escuras = Falharam)":"Modo: Projeção Gerada";
+  document.getElementById("lblModo").innerText=modoConferencia?"Conferindo (Escuras = Falharam)":"Projeção Gerada";
 
   const rep=atual.dez.filter(d=>ant.dez.includes(d));
   const aus=Array.from({length:25},(_,k)=>k+1).filter(d=>!atual.dez.includes(d));
@@ -182,7 +218,7 @@ function calcular(modoConferencia){
 
   if(!modoConferencia){
     const jan=Math.max(1,Math.min(100,parseInt(document.getElementById("inJanela").value)||20));
-    const qtd=Math.max(1,Math.min(25,parseInt(document.getElementById("inQtd").value)||10));
+    const qtd=Math.max(1,Math.min(25,parseInt(document.getElementById("inQtd").value)||5));
     const rec=db.slice(Math.max(0,idx+1-jan),idx+1);
     const tot=rec.length, met=Math.max(1,Math.floor(tot/2));
 
@@ -191,21 +227,64 @@ function calcular(modoConferencia){
 
     const st=[];
     for(let d=1;d<=25;d++){
-      let ap=0, apRec=0, apAnt=0, atr=0, seq=0;
-      rec.forEach((c,i)=>{if(c.dez.includes(d)){ap++; i>=tot-met?apRec++:apAnt++;}});
+      let ap=0, apRec=0, apAnt=0, atr=0, seq=0, gap=0, gaps=[];
+      rec.forEach((c,i)=>{
+        if(c.dez.includes(d)){
+          ap++;
+          i>=tot-met?apRec++:apAnt++;
+          gaps.push(gap); gap=0;
+        } else { gap++; }
+      });
+
       for(let i=tot-1;i>=0;i--){
         if(rec[i].dez.includes(d)){if(atr===0)seq++;else break;}
         else{if(seq===0)atr++;else break;}
       }
-      const freq=(ap/tot)*100, mom=(apRec/met)*100 - ((tot-met)>0?(apAnt/(tot-met))*100:0);
-      const scoreFix=(freq*.45)+(mom*.35)+(!ciclo.has(d)?22:0)+(atr===1&&freq>=60?15:0)-(seq>=5?20:0);
-      const probFal=Math.min(85,Math.max(12,(100-freq)*.45+(seq>=4?seq*7:0)+(mom<0?Math.abs(mom)*.3:0)));
-      st.push({d,freq,atr,seq,mom,scoreFix,probFal,miolo:MIOLO.includes(d),par:d%2===0});
+
+      // Desvio Padrão de Intervalo (Regularidade)
+      const medGap=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:tot;
+      const dp=gaps.length?Math.sqrt(gaps.reduce((a,v)=>a+Math.pow(v-medGap,2),0)/gaps.length):2;
+
+      const freq=(ap/tot)*100;
+      const mom=(apRec/met)*100 - ((tot-met)>0?(apAnt/(tot-met))*100:0);
+      const faltaCiclo=!ciclo.has(d);
+
+      // Score Matemático Rigoroso para Fixar (5 Fatores)
+      const scoreFix=(freq*0.40) + (mom*0.30) + (faltaCiclo?25:0) + (atr===1&&freq>=60?16:0) + (dp<=1.25&&freq>=55?12:0) - (seq>=5?seq*5:0);
+
+      // Índice de Risco de Falha (Exaustão + Queda + Baixa Frequência + Irregularidade)
+      let probFal=((100-freq)*0.42) + (seq>=4?seq*8:0) + (mom<0?Math.abs(mom)*0.32:0) + (dp>1.6?8:0) - (faltaCiclo?20:0);
+      probFal=Math.min(92,Math.max(10,probFal));
+
+      st.push({d,freq,atr,seq,mom,dp,scoreFix,probFal,miolo:MIOLO.includes(d),par:d%2===0});
     }
 
-    const falDesc=[...st].sort((a,b)=>b.probFal-a.probFal);
-    const med=(a,k)=>(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1);
+    // Seleção Rigorosa das N Melhores Fixas com trava de equilíbrio Par/Ímpar
+    const ordFix=[...st].sort((a,b)=>b.scoreFix-a.scoreFix);
+    const selFix=[];
+    let pCnt=0, maxPI=Math.ceil(qtd*0.65);
+    for(let item of ordFix){
+      if(selFix.length>=qtd) break;
+      if(qtd>=3){
+        if(item.par && pCnt>=maxPI) continue;
+        if(!item.par && (selFix.length-pCnt)>=maxPI) continue;
+      }
+      selFix.push(item);
+      if(item.par) pCnt++;
+    }
+    topFixasCache=selFix.sort((a,b)=>a.d-b.d);
 
+    // Seleção Rigorosa das N Melhores Falhas (sem colidir com as Fixas)
+    const fixIds=topFixasCache.map(x=>x.d);
+    const ordFal=[...st].filter(x=>!fixIds.includes(x.d)).sort((a,b)=>b.probFal-a.probFal);
+    topFalhasCache=ordFal.slice(0,qtd).sort((a,b)=>a.d-b.d);
+
+    const med=(a,k)=>a.length?(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1):"0.0";
+    document.getElementById("scoreFixaMedia").innerText=`Score: ${med(topFixasCache,'scoreFix')} pts`;
+    document.getElementById("scoreFalhaMedia").innerText=`Risco: ${med(topFalhasCache,'probFal')}%`;
+
+    // Montagem dos 12 Quadros
+    const falDesc=[...st].sort((a,b)=>b.probFal-a.probFal);
     const fAlta=falDesc.slice(0,qtd);
     const fMed=falDesc.slice(5,5+qtd);
     const fBaixa=[...st].sort((a,b)=>a.probFal-b.probFal).slice(0,qtd);
@@ -214,12 +293,11 @@ function calcular(modoConferencia){
     const atras=[...st].sort((a,b)=>b.atr-a.atr||a.freq-b.freq).slice(0,qtd);
     const tAlta=[...st].sort((a,b)=>b.mom-a.mom).slice(0,qtd);
     const tQueda=[...st].sort((a,b)=>a.mom-b.mom).slice(0,qtd);
-    const fixas=[...st].sort((a,b)=>b.scoreFix-a.scoreFix).slice(0,qtd);
     const mornas=[...st].sort((a,b)=>Math.abs(a.freq-58)-Math.abs(b.freq-58)).slice(0,qtd);
     const miolo=st.filter(x=>x.miolo).sort((a,b)=>b.freq-a.freq);
     const parImp=[...falDesc.filter(x=>x.par).slice(0,Math.ceil(qtd/2)),...falDesc.filter(x=>!x.par).slice(0,Math.floor(qtd/2))];
 
-    catsCache={aus, fixas:fixas.map(x=>x.d), alta:tAlta.map(x=>x.d), quentes:quentes.map(x=>x.d), frias:frias.map(x=>x.d), atrasadas:atras.map(x=>x.d)};
+    catsCache={aus, fixas:topFixasCache.map(x=>x.d), alta:tAlta.map(x=>x.d), quentes:quentes.map(x=>x.d), frias:frias.map(x=>x.d), atrasadas:atras.map(x=>x.d)};
 
     quadrosCache=[
       {t:"t1",tit:"FALHAS ALTA",val:med(fAlta,'probFal')+"%",list:fAlta},
@@ -230,7 +308,7 @@ function calcular(modoConferencia){
       {t:"t6",tit:"MAIS ATRASADAS",val:med(atras,'atr'),list:atras},
       {t:"t7",tit:"TENDÊNCIA ALTA",val:"+"+Math.abs(med(tAlta,'mom'))+"%",list:tAlta},
       {t:"t8",tit:"TENDÊNCIA QUEDA",val:Math.abs(med(tQueda,'mom'))+"%",list:tQueda},
-      {t:"t9",tit:"BOAS P/ FIXAR",val:med(fixas,'freq')+"%",list:fixas},
+      {t:"t9",tit:"BOAS P/ FIXAR",val:med(topFixasCache,'freq')+"%",list:topFixasCache},
       {t:"t10",tit:"MORNAS",val:med(mornas,'freq')+"%",list:mornas},
       {t:"t11",tit:"MIOLO",val:med(miolo,'freq')+"%",list:miolo},
       {t:"t12",tit:"PAR/ÍMPAR FALHA",val:med(parImp,'probFal')+"%",list:parImp}
@@ -240,6 +318,7 @@ function calcular(modoConferencia){
   }
 
   renderAus();
+  renderHeroQuadros(modoConferencia, atual.dez);
   renderQuadros(modoConferencia, atual.dez);
 }
 
@@ -249,6 +328,18 @@ function renderAus(){
   document.getElementById("boxAus").innerHTML=(catsCache.aus||[]).map(d=>
     `<div class="b-sm ${grp.includes(d)?'b-act':'b-out'}">${String(d).padStart(2,'0')}</div>`
   ).join("");
+}
+
+function renderHeroQuadros(conferir, sorteioAtual){
+  document.getElementById("boxTopFixas").innerHTML=topFixasCache.map(x=>{
+    const falhou = conferir && !sorteioAtual.includes(x.d);
+    return `<div class="hero-ball ${falhou?'failed':''}" title="Score: ${x.scoreFix.toFixed(1)}">${String(x.d).padStart(2,'0')}</div>`;
+  }).join("");
+
+  document.getElementById("boxTopFalhas").innerHTML=topFalhasCache.map(x=>{
+    const falhou = conferir && !sorteioAtual.includes(x.d);
+    return `<div class="hero-ball ${falhou?'failed':''}" title="Risco Falha: ${x.probFal.toFixed(1)}%">${String(x.d).padStart(2,'0')}</div>`;
+  }).join("");
 }
 
 function renderQuadros(conferir, sorteioAtual){
