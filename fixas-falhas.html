@@ -1,1086 +1,271 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lotofácil Pro Studio - Cruzamento Rigoroso & Gerador</title>
-    <style>
-        :root {
-            --bg-page: #dff5f2;
-            --teal-card: #0c6b6b;
-            --teal-dark: #064444;
-            --border-dark: #042f2f;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lotofácil Pro Compacto</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+  body{background:#e2f1ef;padding:10px;color:#1e293b}
+  .wrap{max-width:1100px;margin:0 auto}
+  /* Topo Compacto */
+  .top{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  @media(max-width:768px){.top{grid-template-columns:1fr 1fr}}
+  .box-ctrl{background:linear-gradient(180deg,#0f766e,#064e3b);border:1.5px solid #022c22;border-radius:12px;padding:8px;color:#fff;text-align:center}
+  .box-ctrl label{display:block;font-size:11px;font-weight:800;margin-bottom:4px;text-transform:uppercase}
+  .step{display:flex;align-items:center;justify-content:center;gap:6px}
+  .step button{width:30px;height:30px;border-radius:50%;border:1.5px solid #5eead4;background:#042f2e;color:#fff;font-weight:900;cursor:pointer}
+  .step input{width:76px;padding:4px;border-radius:8px;border:none;text-align:center;font-size:16px;font-weight:800}
+  .sub-info{font-size:11px;color:#a7f3d0;margin-top:4px;font-weight:600}
+  .btn-calc{background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #0c4a6e;border-radius:12px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;padding:10px}
+  .btn-calc:hover{filter:brightness(1.1)}
 
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-page);
-            margin: 0;
-            padding: 14px;
-            color: #1a202c;
-        }
+  /* Meio: Repetidas e Ausentes */
+  .mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  @media(max-width:768px){.mid{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1.5px solid #0f766e;border-radius:12px;padding:8px 12px;text-align:center}
+  .panel h3{font-size:13px;font-weight:800;margin-bottom:6px;color:#0f766e}
+  .row-balls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+  .b-sm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .b-purp{background:#7e22ce;color:#fff}
+  .b-out{background:#f1f5f9;border:1.5px solid #475569;color:#1e293b}
+  .b-act{background:#16a34a;color:#fff}
+  .radios{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px;font-size:11px;font-weight:700}
 
-        .container { max-width: 1160px; margin: 0 auto; }
+  /* 12 Quadros Compactos */
+  .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media(max-width:900px){.grid12{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:500px){.grid12{grid-template-columns:1fr}}
+  .card{border-radius:12px;overflow:hidden;border:1.5px solid #334155;background:#fff}
+  .c-head{padding:7px 10px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+  .c-body{padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;justify-items:center}
+  .ball{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.25);transition:.2s}
+  
+  /* Bola Escura quando falha ao avançar o concurso */
+  .ball.failed{background:#1e293b!important;color:#64748b!important;opacity:.45;transform:scale(.9)}
 
-        /* ================= TOPO (IMAGEM 1) ================= */
-        .top-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 1.1fr 0.9fr;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        @media (max-width: 850px) { .top-grid { grid-template-columns: 1fr; } }
+  /* Cores dos Quadros */
+  .t1 .c-head{background:#dc2626}.t1 .c-body{background:#fef2f2}.t1 .ball{background:#dc2626}
+  .t2 .c-head{background:#d97706}.t2 .c-body{background:#fffbeb}.t2 .ball{background:#d97706}
+  .t3 .c-head{background:#0284c7}.t3 .c-body{background:#f0f9ff}.t3 .ball{background:#0284c7}
+  .t4 .c-head{background:#16a34a}.t4 .c-body{background:#f0fdf4}.t4 .ball{background:#16a34a}
+  .t5 .c-head{background:#7e22ce}.t5 .c-body{background:#faf5ff}.t5 .ball{background:#7e22ce}
+  .t6 .c-head{background:#92400e}.t6 .c-body{background:#fff7ed}.t6 .ball{background:#b45309}
+  .t7 .c-head{background:#0d9488}.t7 .c-body{background:#f0fdfa}.t7 .ball{background:#0d9488}
+  .t8 .c-head{background:#be123c}.t8 .c-body{background:#fff1f2}.t8 .ball{background:#be123c}
+  .t9 .c-head{background:#059669}.t9 .c-body{background:#ecfdf5}.t9 .ball{background:#059669}
+  .t10 .c-head{background:#b91c1c}.t10 .c-body{background:#fef2f2}.t10 .ball{background:#ea580c}
+  .t11 .c-head{background:#6b21a8}.t11 .c-body{background:#f3e8ff}.t11 .ball{background:#7e22ce}
+  .t12 .c-head{background:#1d4ed8}.t12 .c-body{background:#eff6ff}.t12 .ball{background:#2563eb}
 
-        .ctrl-box {
-            background: linear-gradient(180deg, #107a7a 0%, #095252 100%);
-            border: 2px solid var(--border-dark);
-            border-radius: 18px;
-            padding: 12px 16px;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-
-        .ctrl-title {
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .ctrl-title span.tag-atualizado {
-            font-style: italic;
-            font-size: 15px;
-            color: #a7f3d0;
-        }
-
-        .stepper-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-circle {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #063d3d;
-            border: 2px solid #81e6d9;
-            color: white;
-            font-size: 18px;
-            font-weight: 900;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.15s;
-        }
-        .btn-circle:hover { background: #149191; transform: scale(1.05); }
-
-        .input-pill {
-            background: #ffffff;
-            border: 2px solid #042f2f;
-            border-radius: 12px;
-            padding: 6px 12px;
-            font-size: 20px;
-            font-weight: 800;
-            color: #111827;
-            width: 120px;
-            text-align: center;
-            outline: none;
-        }
-        .input-pill:focus { border-color: #38b2ac; box-shadow: 0 0 0 3px rgba(56, 178, 172, 0.35); }
-
-        .date-badge {
-            margin-top: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #e6fffa;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-update-main {
-            background: linear-gradient(180deg, #138585 0%, #085454 100%);
-            border: 2px solid var(--border-dark);
-            border-radius: 18px;
-            color: white;
-            font-size: 16px;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 16px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.18);
-            transition: 0.2s;
-            text-transform: uppercase;
-        }
-        .btn-update-main:hover { background: linear-gradient(180deg, #189e9e 0%, #0b6b6b 100%); }
-
-        /* ================= SEÇÃO INTERMEDIÁRIA (REPETIDAS & AUSENTES) ================= */
-        .mid-grid {
-            display: grid;
-            grid-template-columns: 0.75fr 1.25fr;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-        @media (max-width: 850px) { .mid-grid { grid-template-columns: 1fr; } }
-
-        .left-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .result-card {
-            background: #ffffff;
-            border: 2px solid #1f2937;
-            border-radius: 18px;
-            padding: 12px;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
-        }
-
-        .result-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border: 1.5px solid #7e22ce;
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 12px;
-        }
-        .result-header .arrow-box {
-            background: #7e22ce;
-            color: white;
-            padding: 8px 14px;
-            font-weight: 900;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        .result-header .arrow-box.gray { background: #e5e7eb; color: #4b5563; }
-        .result-header .conc-num {
-            font-size: 20px;
-            font-weight: 900;
-            color: #1f2937;
-        }
-
-        .rep-aus-card {
-            background: #eef9f8;
-            border: 2px solid #064444;
-            border-radius: 18px;
-            padding: 12px 16px;
-            text-align: center;
-        }
-        .rep-aus-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #1f2937;
-            margin: 4px 0 10px 0;
-        }
-
-        .balls-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 7px;
-            margin-bottom: 10px;
-        }
-
-        .ball-sm {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: 800;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .ball-sm:hover { transform: scale(1.1); }
-        .ball-purple {
-            background: radial-gradient(circle at 35% 30%, #a855f7, #6b21a8);
-            color: white;
-            border: 1px solid #4c1d95;
-        }
-        .ball-outline {
-            background: #ffffff;
-            color: #1e293b;
-            border: 2px solid #334155;
-        }
-        .ball-highlight-green {
-            background: radial-gradient(circle at 35% 30%, #16a34a, #065f46);
-            color: white;
-            border: 1.5px solid #022c22;
-            transform: scale(1.06);
-        }
-
-        .radio-section-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #374151;
-            margin: 8px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .radio-section-title::before, .radio-section-title::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: #9ca3af;
-        }
-
-        .radio-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            text-align: left;
-            padding: 4px 8px;
-        }
-        .radio-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #1f2937;
-            cursor: pointer;
-        }
-        .radio-item input {
-            width: 17px;
-            height: 17px;
-            accent-color: #15803d;
-            cursor: pointer;
-        }
-
-        /* ================= 12 QUADROS ESTATÍSTICOS (IMAGEM 2) ================= */
-        .cards-12-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-        }
-        @media (max-width: 960px) { .cards-12-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 600px) { .cards-12-grid { grid-template-columns: 1fr; } }
-
-        .stat-card {
-            border-radius: 18px;
-            overflow: hidden;
-            border: 2px solid #333;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .stat-header {
-            padding: 12px 14px;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .stat-title-group { display: flex; align-items: center; gap: 8px; }
-        .stat-icon { font-size: 20px; }
-        .stat-title { font-size: 15px; font-weight: 800; line-height: 1.1; text-transform: uppercase; }
-        .stat-sub { font-size: 10px; opacity: 0.9; font-weight: 600; display: block; margin-top: 2px; }
-
-        .stat-metric { text-align: right; }
-        .stat-metric-label { font-size: 9px; text-transform: uppercase; opacity: 0.85; font-weight: 700; display: block; }
-        .stat-metric-val { font-size: 18px; font-weight: 900; }
-
-        .stat-body {
-            padding: 14px 10px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            justify-items: center;
-            flex: 1;
-            align-content: center;
-        }
-
-        .stat-ball {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 15px;
-            font-weight: 800;
-            color: white;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
-            box-shadow: 0 3px 5px rgba(0,0,0,0.22), inset 0 2px 3px rgba(255,255,255,0.4);
-            cursor: pointer;
-            transition: transform 0.15s;
-            position: relative;
-        }
-        .stat-ball:hover { transform: scale(1.12); }
-
-        /* Marcação de Trava Manual nas Bolinhas */
-        .stat-ball.locked-fixa::after {
-            content: "✔";
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #16a34a;
-            color: white;
-            font-size: 10px;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1.5px solid white;
-        }
-        .stat-ball.locked-falha::after {
-            content: "✖";
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #dc2626;
-            color: white;
-            font-size: 10px;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1.5px solid white;
-        }
-
-        /* Temas dos 12 Quadros */
-        .theme-falha-alta { border-color: #991b1b; }
-        .theme-falha-alta .stat-header { background: linear-gradient(135deg, #dc2626, #991b1b); }
-        .theme-falha-alta .stat-body { background: linear-gradient(180deg, #fecaca, #fca5a5); }
-        .theme-falha-alta .stat-ball { background: radial-gradient(circle at 35% 30%, #ef4444, #b91c1c); }
-
-        .theme-falha-media { border-color: #b45309; }
-        .theme-falha-media .stat-header { background: linear-gradient(135deg, #f59e0b, #b45309); }
-        .theme-falha-media .stat-body { background: linear-gradient(180deg, #fef3c7, #fde68a); }
-        .theme-falha-media .stat-ball { background: radial-gradient(circle at 35% 30%, #eab308, #a16207); }
-
-        .theme-falha-baixa { border-color: #0369a1; }
-        .theme-falha-baixa .stat-header { background: linear-gradient(135deg, #0284c7, #075985); }
-        .theme-falha-baixa .stat-body { background: linear-gradient(180deg, #e0f2fe, #bae6fd); }
-        .theme-falha-baixa .stat-ball { background: radial-gradient(circle at 35% 30%, #0ea5e9, #0369a1); }
-
-        .theme-quentes { border-color: #166534; }
-        .theme-quentes .stat-header { background: linear-gradient(135deg, #16a34a, #14532d); }
-        .theme-quentes .stat-body { background: linear-gradient(180deg, #dcfce7, #bbf7d0); }
-        .theme-quentes .stat-ball { background: radial-gradient(circle at 35% 30%, #22c55e, #15803d); }
-
-        .theme-frias { border-color: #581c87; }
-        .theme-frias .stat-header { background: linear-gradient(135deg, #7e22ce, #4c1d95); }
-        .theme-frias .stat-body { background: linear-gradient(180deg, #f3e8ff, #e9d5ff); }
-        .theme-frias .stat-ball { background: radial-gradient(circle at 35% 30%, #9333ea, #6b21a8); }
-
-        .theme-atrasadas { border-color: #78350f; }
-        .theme-atrasadas .stat-header { background: linear-gradient(135deg, #92400e, #451a03); }
-        .theme-atrasadas .stat-body { background: linear-gradient(180deg, #fef3c7, #fed7aa); }
-        .theme-atrasadas .stat-ball { background: radial-gradient(circle at 35% 30%, #d97706, #92400e); }
-
-        .theme-tend-alta { border-color: #0f766e; }
-        .theme-tend-alta .stat-header { background: linear-gradient(135deg, #0d9488, #115e59); }
-        .theme-tend-alta .stat-body { background: linear-gradient(180deg, #ccfbf1, #99f6e4); }
-        .theme-tend-alta .stat-ball { background: radial-gradient(circle at 35% 30%, #14b8a6, #0f766e); }
-
-        .theme-tend-queda { border-color: #881337; }
-        .theme-tend-queda .stat-header { background: linear-gradient(135deg, #be123c, #881337); }
-        .theme-tend-queda .stat-body { background: linear-gradient(180deg, #ffe4e6, #fecdd3); }
-        .theme-tend-queda .stat-ball { background: radial-gradient(circle at 35% 30%, #e11d48, #9f1239); }
-
-        .theme-fixar { border-color: #065f46; }
-        .theme-fixar .stat-header { background: linear-gradient(135deg, #059669, #064e3b); }
-        .theme-fixar .stat-body { background: linear-gradient(180deg, #d1fae5, #a7f3d0); }
-        .theme-fixar .stat-ball { background: radial-gradient(circle at 35% 30%, #10b981, #047857); }
-
-        .theme-mornas { border-color: #7f1d1d; }
-        .theme-mornas .stat-header { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
-        .theme-mornas .stat-body { background: linear-gradient(180deg, #fee2e2, #fed7aa); }
-        .theme-mornas .stat-ball { background: radial-gradient(circle at 35% 30%, #f59e0b, #b45309); }
-
-        .theme-miolo { border-color: #6b21a8; }
-        .theme-miolo .stat-header { background: linear-gradient(135deg, #9333ea, #581c87); }
-        .theme-miolo .stat-body { background: linear-gradient(180deg, #f3e8ff, #d8b4fe); }
-        .theme-miolo .stat-ball { background: radial-gradient(circle at 35% 30%, #a855f7, #7e22ce); }
-
-        .theme-pares-impares { border-color: #1e3a8a; }
-        .theme-pares-impares .stat-header { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
-        .theme-pares-impares .stat-body { background: linear-gradient(180deg, #dbeafe, #bfdbfe); }
-        .theme-pares-impares .stat-ball { background: radial-gradient(circle at 35% 30%, #3b82f6, #1d4ed8); }
-
-        /* ================= PAINEL GERADOR DE JOGOS COMBINADOS ================= */
-        .generator-box {
-            margin-top: 20px;
-            background: #ffffff;
-            border: 2px solid #064444;
-            border-radius: 18px;
-            padding: 16px 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        .gen-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        .gen-title { font-size: 18px; font-weight: 900; color: #064444; }
-        .locks-status {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            font-size: 13px;
-            font-weight: 700;
-            margin: 10px 0;
-        }
-        .tag-fixa { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 8px; border: 1px solid #86efac; }
-        .tag-falha { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 8px; border: 1px solid #fca5a5; }
-
-        .gen-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .btn-action {
-            padding: 10px 18px;
-            border-radius: 10px;
-            border: none;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-            color: white;
-            transition: 0.15s;
-        }
-        .btn-gen-games { background: #15803d; }
-        .btn-gen-games:hover { background: #166534; }
-        .btn-copy { background: #1d4ed8; }
-        .btn-copy:hover { background: #1e40af; }
-        .btn-clear { background: #64748b; }
-        .btn-clear:hover { background: #475569; }
-
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 12px;
-            margin-top: 14px;
-        }
-        .ticket-card {
-            background: #f8fafc;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 12px;
-        }
-        .ticket-head {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 800;
-            color: #0f766e;
-            margin-bottom: 8px;
-        }
-        .ticket-balls { display: flex; flex-wrap: wrap; gap: 5px; }
-        .t-ball {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #0f766e;
-            color: white;
-            font-size: 12px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .t-ball.is-fixed { background: #16a34a; box-shadow: 0 0 0 2px #bbf7d0; }
-
-        .data-drawer {
-            margin-top: 16px;
-            background: #ffffff;
-            border: 2px solid #064444;
-            border-radius: 14px;
-            padding: 12px 16px;
-        }
-        .data-drawer summary { font-weight: 800; cursor: pointer; color: #064444; font-size: 14px; }
-        .data-drawer textarea {
-            width: 100%;
-            height: 110px;
-            margin-top: 10px;
-            font-family: monospace;
-            font-size: 12px;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid #9ca3af;
-        }
-    </style>
+  details{margin-top:10px;background:#fff;padding:8px;border-radius:10px;border:1px solid #0f766e;font-size:12px}
+  textarea{width:100%;height:80px;margin-top:6px;font-family:monospace;font-size:11px;padding:6px}
+</style>
 </head>
 <body>
-
-<div class="container">
-    <!-- ================= CABEÇALHO DE CONTROLES (IMAGEM 1) ================= -->
-    <div class="top-grid">
-        <div class="ctrl-box">
-            <div class="ctrl-title">🏆 CONCURSO <span class="tag-atualizado">ATUALIZADO</span></div>
-            <div class="stepper-row">
-                <button class="btn-circle" onclick="navegarConcurso(-1)">&lt;</button>
-                <input type="number" id="inputConcurso" class="input-pill" value="3867" onchange="irParaConcursoDigitado()">
-                <button class="btn-circle" onclick="navegarConcurso(1)">&gt;</button>
-            </div>
-            <div class="date-badge">📅 <span id="dataConcursoDisplay">31/12/2026</span></div>
-        </div>
-
-        <div class="ctrl-box">
-            <div class="ctrl-title">📊 QUANTIDADE DE CONCURSOS</div>
-            <div class="stepper-row">
-                <button class="btn-circle" onclick="alterarInput('inputQtdConcursos', -1, 1, 100)">−</button>
-                <input type="number" id="inputQtdConcursos" class="input-pill" value="20" min="1" max="100" onchange="recalcularTudo()">
-                <button class="btn-circle" onclick="alterarInput('inputQtdConcursos', 1, 1, 100)">+</button>
-            </div>
-            <label class="date-badge" style="cursor:pointer;">
-                <input type="checkbox" id="chkAutoBusca" checked style="accent-color:#38b2ac;"> BUSCA AUTOMÁTICA
-            </label>
-        </div>
-
-        <button class="btn-update-main" onclick="recalcularTudo()">
-            ⚙️ ATUALIZAR<br>E CALCULAR
-        </button>
+<div class="wrap">
+  <div class="top">
+    <div class="box-ctrl">
+      <label>Concurso (Avance p/ Conferir)</label>
+      <div class="step">
+        <button onclick="mudarConc(-1)">&lt;</button>
+        <input type="number" id="inConc" onchange="irConc()">
+        <button onclick="mudarConc(1)">&gt;</button>
+      </div>
+      <div class="sub-info" id="lblModo">Modo: Projeção Base</div>
     </div>
-
-    <!-- ================= SEÇÃO INTERMEDIÁRIA ================= -->
-    <div class="mid-grid">
-        <div class="left-stack">
-            <div class="ctrl-box">
-                <div class="ctrl-title" style="text-align:center;">🎯 QUANTIDADE DE FALHAS PARA ESCOLHER</div>
-                <div class="stepper-row">
-                    <button class="btn-circle" onclick="alterarInput('inputQtdFalhas', -1, 1, 25)">−</button>
-                    <input type="number" id="inputQtdFalhas" class="input-pill" value="10" min="1" max="25" onchange="recalcularTudo()">
-                    <button class="btn-circle" onclick="alterarInput('inputQtdFalhas', 1, 1, 25)">+</button>
-                </div>
-            </div>
-
-            <div class="result-card">
-                <div class="result-header">
-                    <div class="arrow-box" onclick="navegarConcurso(-1)">⌄</div>
-                    <div class="conc-num" id="cardResultadoTitulo">3867</div>
-                    <div class="arrow-box gray" onclick="navegarConcurso(1)">⌃</div>
-                </div>
-                <div class="balls-row" id="gridResultadoAtual"></div>
-            </div>
-        </div>
-
-        <div class="rep-aus-card">
-            <div class="rep-aus-title" id="tituloRepetidas">Repetidas 3866 → 3867</div>
-            <div class="balls-row" id="gridRepetidas"></div>
-
-            <div class="rep-aus-title">Ausentes</div>
-            <div class="balls-row" id="gridAusentes"></div>
-
-            <div class="radio-section-title">Destacar nas ausentes</div>
-            <div class="radio-grid">
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="fixas" checked onchange="atualizarDestaqueAusentes()"> Fixas</label>
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="tendAlta" onchange="atualizarDestaqueAusentes()"> Tend. de alta</label>
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="mornas" onchange="atualizarDestaqueAusentes()"> Mornas</label>
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="frias" onchange="atualizarDestaqueAusentes()"> Frias</label>
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="atrasadas" onchange="atualizarDestaqueAusentes()"> Atrasadas</label>
-                <label class="radio-item"><input type="radio" name="filtroAusentes" value="quentes" onchange="atualizarDestaqueAusentes()"> Quentes</label>
-            </div>
-        </div>
+    <div class="box-ctrl">
+      <label>Janela Concursos (1-100)</label>
+      <div class="step">
+        <button onclick="stepVal('inJanela',-1,1,100)">-</button>
+        <input type="number" id="inJanela" value="20" min="1" max="100" onchange="calcular(false)">
+        <button onclick="stepVal('inJanela',1,1,100)">+</button>
+      </div>
+      <div class="sub-info">Base de Cruzamento</div>
     </div>
-
-    <!-- ================= 12 QUADROS DE CRUZAMENTO RIGOROSO (IMAGEM 2) ================= -->
-    <div class="cards-12-grid" id="grid12Quadros"></div>
-
-    <!-- ================= GERADOR DE JOGOS COMBINADOS & COPIAR ================= -->
-    <div class="generator-box">
-        <div class="gen-top">
-            <div>
-                <div class="gen-title">🎯 Gerador Inteligente com Trava Manual</div>
-                <div style="font-size: 12px; color: #475569;">Clique em qualquer bolinha nos quadros acima para alternar: <strong>1º clique = Fixar (✔)</strong> | <strong>2º clique = Excluir (✖)</strong> | <strong>3º clique = Liberar</strong>.</div>
-            </div>
-            <div class="gen-actions">
-                <select id="selectQtdCartoes" style="padding: 9px; border-radius: 8px; border: 1.5px solid #064444; font-weight: 800;">
-                    <option value="4">4 Jogos</option>
-                    <option value="6" selected>6 Jogos</option>
-                    <option value="10">10 Jogos</option>
-                </select>
-                <button class="btn-action btn-gen-games" onclick="gerarCartoesCombinados()">Gerar Cartões</button>
-                <button class="btn-action btn-copy" onclick="copiarJogosClipboard()">📋 Copiar Jogos</button>
-                <button class="btn-action btn-clear" onclick="limparTravas()">Limpar Travas</button>
-            </div>
-        </div>
-
-        <div class="locks-status">
-            <div class="tag-fixa" id="displayFixasManuais">✔ Fixas Travadas: Nenhuma (Motor automático ativo)</div>
-            <div class="tag-falha" id="displayFalhasManuais">✖ Excluídas Travadas: Nenhuma</div>
-        </div>
-
-        <div class="games-grid" id="gridCartoesGerados"></div>
+    <div class="box-ctrl">
+      <label>Qtd. Dezenas (1-25)</label>
+      <div class="step">
+        <button onclick="stepVal('inQtd',-1,1,25)">-</button>
+        <input type="number" id="inQtd" value="10" min="1" max="25" onchange="calcular(false)">
+        <button onclick="stepVal('inQtd',1,1,25)">+</button>
+      </div>
+      <div class="sub-info">Por Quadro</div>
     </div>
+    <button class="btn-calc" onclick="calcular(false)">⚙️ GERAR / RECALCULAR</button>
+  </div>
 
-    <!-- Importador de Resultados Reais -->
-    <details class="data-drawer">
-        <summary>📂 Base Histórica de Concursos (Clique para colar seus sorteios reais ou conferir os carregados)</summary>
-        <p style="font-size: 12px; color: #4b5563; margin: 8px 0;">
-            Formato: <code>Concurso | Data | 15 dezenas</code> (do mais antigo para o mais recente). Já vem carregado até o concurso <strong>3867 (31/12/2026)</strong>.
-        </p>
-        <textarea id="textareaBaseHistorica"></textarea>
-        <button class="btn-update-main" style="padding: 10px 18px; font-size: 13px; margin-top: 8px;" onclick="importarBaseManual()">Carregar Base Digitada</button>
-    </details>
+  <div class="mid">
+    <div class="panel">
+      <h3 id="titRep">Repetidas & Resultado</h3>
+      <div class="row-balls" id="boxRep"></div>
+    </div>
+    <div class="panel">
+      <h3>Ausentes (Destacar Grupo)</h3>
+      <div class="row-balls" id="boxAus"></div>
+      <div class="radios">
+        <label><input type="radio" name="rad" value="fixas" checked onchange="renderAus()"> Fixas</label>
+        <label><input type="radio" name="rad" value="alta" onchange="renderAus()"> Tend. Alta</label>
+        <label><input type="radio" name="rad" value="quentes" onchange="renderAus()"> Quentes</label>
+        <label><input type="radio" name="rad" value="frias" onchange="renderAus()"> Frias</label>
+        <label><input type="radio" name="rad" value="atrasadas" onchange="renderAus()"> Atrasadas</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid12" id="grid12"></div>
+
+  <details>
+    <summary>📂 Colar Resultados Reais (1 linha por concurso)</summary>
+    <textarea id="txtBase"></textarea>
+    <button class="btn-calc" style="padding:6px 12px;font-size:12px;margin-top:4px" onclick="importar()">Atualizar Base</button>
+  </details>
 </div>
 
 <script>
-    const MIOLO_NUMS = [7, 8, 9, 12, 13, 14, 17, 18, 19];
-    const MOLDURA_NUMS = [1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25];
+const MIOLO=[7,8,9,12,13,14,17,18,19];
+let db=[], idx=0, quadrosCache=[], catsCache={};
 
-    let baseConcursos = [];
-    let indiceSelecionado = 0;
-    let categoriasCalculadas = {};
-    let rankingAtual = [];
-    let cartoesAtuais = [];
+function init(){
+  for(let i=0;i<80;i++){
+    let p=Array.from({length:25},(_,k)=>k+1).sort(()=>Math.random()-.5);
+    db.push({num:3788+i, dez:p.slice(0,15).sort((a,b)=>a-b)});
+  }
+  document.getElementById("txtBase").value=db.map(c=>`${c.num}: ${c.dez.map(n=>String(n).padStart(2,'0')).join(' ')}`).join("\n");
+  idx=db.length-2; // Penúltimo para você já testar avançar para o último
+  calcular(false);
+}
 
-    // Estado de travas manuais: 'fixa' | 'falha' | undefined
-    let travasManuais = {};
+function importar(){
+  const linhas=document.getElementById("txtBase").value.trim().split("\n");
+  const nova=[]; let auto=1;
+  for(let l of linhas){
+    let pts=l.split(":"); let num=pts.length>1?parseInt(pts[0].replace(/\D/g,''))||auto++:auto++;
+    let nums=(pts.length>1?pts[1]:l).match(/\d+/g);
+    if(nums){
+      let d=[...new Set(nums.map(Number).filter(n=>n>=1&&n<=25))];
+      if(d.length===15) nova.push({num, dez:d.sort((a,b)=>a-b)});
+    }
+  }
+  if(nova.length<3) return alert("Mínimo 3 concursos válidos.");
+  db=nova; idx=db.length-2; calcular(false);
+}
 
-    function gerarBaseInicial() {
-        const lista = [];
-        const total = 110;
-        const concFinal = 3867;
-        const dataBase = new Date(2026, 11, 31); // 31/12/2026
+function stepVal(id,d,min,max){
+  const el=document.getElementById(id);
+  el.value=Math.max(min,Math.min(max,(parseInt(el.value)||min)+d));
+  calcular(false);
+}
 
-        for (let i = 0; i < total; i++) {
-            const numConc = concFinal - (total - 1 - i);
-            const d = new Date(dataBase);
-            d.setDate(dataBase.getDate() - (total - 1 - i));
-            const dataStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+function mudarConc(d){
+  if(idx+d<1||idx+d>=db.length) return;
+  idx+=d;
+  // Ao avançar (+1), mantém a projeção anterior e escurece quem falhou!
+  calcular(d>0);
+}
 
-            let pool = Array.from({length: 25}, (_, k) => k + 1);
-            for (let j = pool.length - 1; j > 0; j--) {
-                const r = Math.floor(Math.random() * (j + 1));
-                [pool[j], pool[r]] = [pool[r], pool[j]];
-            }
-            lista.push({
-                numero: numConc,
-                data: dataStr,
-                dezenas: pool.slice(0, 15).sort((a, b) => a - b)
-            });
-        }
-        return lista;
+function irConc(){
+  const n=parseInt(document.getElementById("inConc").value);
+  const f=db.findIndex(c=>c.num===n);
+  if(f>0){idx=f; calcular(false);}
+}
+
+function calcular(modoConferencia){
+  const atual=db[idx], ant=db[idx-1];
+  document.getElementById("inConc").value=atual.num;
+  document.getElementById("lblModo").innerText=modoConferencia?"Modo: Conferindo (Escuras = Falharam)":"Modo: Projeção Gerada";
+
+  const rep=atual.dez.filter(d=>ant.dez.includes(d));
+  const aus=Array.from({length:25},(_,k)=>k+1).filter(d=>!atual.dez.includes(d));
+  document.getElementById("titRep").innerText=`Repetidas (${ant.num} → ${atual.num}): ${rep.length} dez.`;
+  document.getElementById("boxRep").innerHTML=rep.map(d=>`<div class="b-sm b-purp">${String(d).padStart(2,'0')}</div>`).join("");
+
+  if(!modoConferencia){
+    const jan=Math.max(1,Math.min(100,parseInt(document.getElementById("inJanela").value)||20));
+    const qtd=Math.max(1,Math.min(25,parseInt(document.getElementById("inQtd").value)||10));
+    const rec=db.slice(Math.max(0,idx+1-jan),idx+1);
+    const tot=rec.length, met=Math.max(1,Math.floor(tot/2));
+
+    let ciclo=new Set();
+    rec.forEach(c=>{c.dez.forEach(d=>ciclo.add(d)); if(ciclo.size===25) ciclo.clear();});
+
+    const st=[];
+    for(let d=1;d<=25;d++){
+      let ap=0, apRec=0, apAnt=0, atr=0, seq=0;
+      rec.forEach((c,i)=>{if(c.dez.includes(d)){ap++; i>=tot-met?apRec++:apAnt++;}});
+      for(let i=tot-1;i>=0;i--){
+        if(rec[i].dez.includes(d)){if(atr===0)seq++;else break;}
+        else{if(seq===0)atr++;else break;}
+      }
+      const freq=(ap/tot)*100, mom=(apRec/met)*100 - ((tot-met)>0?(apAnt/(tot-met))*100:0);
+      const scoreFix=(freq*.45)+(mom*.35)+(!ciclo.has(d)?22:0)+(atr===1&&freq>=60?15:0)-(seq>=5?20:0);
+      const probFal=Math.min(85,Math.max(12,(100-freq)*.45+(seq>=4?seq*7:0)+(mom<0?Math.abs(mom)*.3:0)));
+      st.push({d,freq,atr,seq,mom,scoreFix,probFal,miolo:MIOLO.includes(d),par:d%2===0});
     }
 
-    function inicializar() {
-        baseConcursos = gerarBaseInicial();
-        document.getElementById("textareaBaseHistorica").value = baseConcursos
-            .map(c => `${c.numero} | ${c.data} | ${c.dezenas.map(n => String(n).padStart(2, '0')).join(' ')}`)
-            .join("\n");
-
-        indiceSelecionado = baseConcursos.length - 1;
-        sincronizarInputsConcurso();
-        recalcularTudo();
-    }
-
-    function importarBaseManual() {
-        const linhas = document.getElementById("textareaBaseHistorica").value.trim().split("\n");
-        const novaBase = [];
-        let autoNum = 1;
-
-        for (let linha of linhas) {
-            const partes = linha.split("|");
-            let num = autoNum++;
-            let data = "31/12/2026";
-            let textoDez = linha;
-
-            if (partes.length >= 3) {
-                num = parseInt(partes[0].replace(/\D/g, ''), 10) || num;
-                data = partes[1].trim();
-                textoDez = partes[2];
-            } else if (partes.length === 2) {
-                num = parseInt(partes[0].replace(/\D/g, ''), 10) || num;
-                textoDez = partes[1];
-            }
-
-            const nums = textoDez.match(/\d+/g);
-            if (nums) {
-                const dez = [...new Set(nums.map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 25))];
-                if (dez.length === 15) {
-                    novaBase.push({ numero: num, data, dezenas: dez.sort((a, b) => a - b) });
-                }
-            }
-        }
-
-        if (novaBase.length < 3) {
-            alert("Insira pelo menos 3 concursos válidos com 15 dezenas cada.");
-            return;
-        }
-
-        baseConcursos = novaBase;
-        indiceSelecionado = baseConcursos.length - 1;
-        sincronizarInputsConcurso();
-        recalcularTudo();
-        alert(`Base atualizada com ${baseConcursos.length} concursos!`);
-    }
-
-    function alterarInput(id, delta, min, max) {
-        const el = document.getElementById(id);
-        let val = parseInt(el.value, 10) || min;
-        val = Math.max(min, Math.min(max, val + delta));
-        el.value = val;
-        if (document.getElementById("chkAutoBusca").checked) {
-            recalcularTudo();
-        }
-    }
-
-    function navegarConcurso(delta) {
-        const novoIdx = indiceSelecionado + delta;
-        if (novoIdx < 1 || novoIdx >= baseConcursos.length) return;
-        indiceSelecionado = novoIdx;
-        sincronizarInputsConcurso();
-        if (document.getElementById("chkAutoBusca").checked) {
-            recalcularTudo();
-        }
-    }
-
-    function irParaConcursoDigitado() {
-        const numDigitado = parseInt(document.getElementById("inputConcurso").value, 10);
-        const idxEncontrado = baseConcursos.findIndex(c => c.numero === numDigitado);
-        if (idxEncontrado !== -1) {
-            indiceSelecionado = idxEncontrado;
-            sincronizarInputsConcurso();
-            recalcularTudo();
-        } else {
-            alert(`Concurso ${numDigitado} não encontrado na base (${baseConcursos[0].numero} a ${baseConcursos[baseConcursos.length - 1].numero}).`);
-            sincronizarInputsConcurso();
-        }
-    }
-
-    function sincronizarInputsConcurso() {
-        const concAtual = baseConcursos[indiceSelecionado];
-        document.getElementById("inputConcurso").value = concAtual.numero;
-        document.getElementById("dataConcursoDisplay").innerText = concAtual.data;
-        document.getElementById("cardResultadoTitulo").innerText = concAtual.numero;
-    }
-
-    function alternarTravaDezena(dezena) {
-        const atual = travasManuais[dezena];
-        const fixasCount = Object.values(travasManuais).filter(v => v === 'fixa').length;
-        const falhasCount = Object.values(travasManuais).filter(v => v === 'falha').length;
-
-        if (!atual) {
-            if (fixasCount >= 12) {
-                alert("Limite máximo de 12 dezenas fixas atingido.");
-                return;
-            }
-            travasManuais[dezena] = 'fixa';
-        } else if (atual === 'fixa') {
-            if (falhasCount >= 9) {
-                delete travasManuais[dezena];
-            } else {
-                travasManuais[dezena] = 'falha';
-            }
-        } else {
-            delete travasManuais[dezena];
-        }
-
-        atualizarVisualTravas();
-        gerarCartoesCombinados();
-    }
-
-    function limparTravas() {
-        travasManuais = {};
-        atualizarVisualTravas();
-        gerarCartoesCombinados();
-    }
-
-    function atualizarVisualTravas() {
-        const fixas = [];
-        const falhas = [];
-        for (let d = 1; d <= 25; d++) {
-            if (travasManuais[d] === 'fixa') fixas.push(String(d).padStart(2, '0'));
-            if (travasManuais[d] === 'falha') falhas.push(String(d).padStart(2, '0'));
-        }
-
-        document.getElementById("displayFixasManuais").innerText = fixas.length > 0
-            ? `✔ Fixas Travadas (${fixas.length}): ${fixas.join(', ')}`
-            : `✔ Fixas Travadas: Nenhuma (Motor automático ativo)`;
-
-        document.getElementById("displayFalhasManuais").innerText = falhas.length > 0
-            ? `✖ Excluídas Travadas (${falhas.length}): ${falhas.join(', ')}`
-            : `✖ Excluídas Travadas: Nenhuma`;
-
-        // Atualiza badges nas bolinhas dos 12 quadros
-        document.querySelectorAll(".stat-ball").forEach(el => {
-            const num = parseInt(el.getAttribute("data-num"), 10);
-            el.classList.remove("locked-fixa", "locked-falha");
-            if (travasManuais[num] === 'fixa') el.classList.add("locked-fixa");
-            if (travasManuais[num] === 'falha') el.classList.add("locked-falha");
-        });
-    }
-
-    function recalcularTudo() {
-        let qtdAnalise = Math.max(1, Math.min(100, parseInt(document.getElementById("inputQtdConcursos").value, 10) || 20));
-        let qtdEscolher = Math.max(1, Math.min(25, parseInt(document.getElementById("inputQtdFalhas").value, 10) || 10));
-
-        document.getElementById("inputQtdConcursos").value = qtdAnalise;
-        document.getElementById("inputQtdFalhas").value = qtdEscolher;
-
-        const concAtual = baseConcursos[indiceSelecionado];
-        const concAnterior = indiceSelecionado > 0 ? baseConcursos[indiceSelecionado - 1] : concAtual;
-
-        const repetidas = concAtual.dezenas.filter(d => concAnterior.dezenas.includes(d));
-        const ausentes = [];
-        for (let d = 1; d <= 25; d++) {
-            if (!concAtual.dezenas.includes(d)) ausentes.push(d);
-        }
-
-        document.getElementById("tituloRepetidas").innerText = `Repetidas ${concAnterior.numero} → ${concAtual.numero}`;
-        document.getElementById("gridResultadoAtual").innerHTML = concAtual.dezenas
-            .map(d => `<div class="ball-sm ball-purple" onclick="alternarTravaDezena(${d})">${String(d).padStart(2, '0')}</div>`).join("");
-        document.getElementById("gridRepetidas").innerHTML = repetidas
-            .map(d => `<div class="ball-sm ball-purple" onclick="alternarTravaDezena(${d})">${String(d).padStart(2, '0')}</div>`).join("");
-
-        const inicio = Math.max(0, (indiceSelecionado + 1) - qtdAnalise);
-        const recorte = baseConcursos.slice(inicio, indiceSelecionado + 1);
-        const totalJanela = recorte.length;
-        const metadeJanela = Math.max(1, Math.floor(totalJanela / 2));
-
-        let cicloSet = new Set();
-        for (let c of recorte) {
-            c.dezenas.forEach(d => cicloSet.add(d));
-            if (cicloSet.size === 25) cicloSet.clear();
-        }
-
-        const stats = [];
-
-        for (let d = 1; d <= 25; d++) {
-            let aparicoesTotal = 0;
-            let aparicoesRecentes = 0;
-            let aparicoesAntigas = 0;
-            let atrasoAtual = 0;
-            let seqAtual = 0;
-
-            recorte.forEach((c, idx) => {
-                const saiu = c.dezenas.includes(d);
-                if (saiu) {
-                    aparicoesTotal++;
-                    if (idx >= totalJanela - metadeJanela) aparicoesRecentes++;
-                    else aparicoesAntigas++;
-                }
-            });
-
-            for (let i = totalJanela - 1; i >= 0; i--) {
-                if (recorte[i].dezenas.includes(d)) {
-                    if (atrasoAtual === 0) seqAtual++;
-                    else break;
-                } else {
-                    if (seqAtual === 0) atrasoAtual++;
-                    else break;
-                }
-            }
-
-            const freqPerc = (aparicoesTotal / totalJanela) * 100;
-            const freqRecentePerc = (aparicoesRecentes / metadeJanela) * 100;
-            const freqAntigaPerc = ((totalJanela - metadeJanela) > 0) ? (aparicoesAntigas / (totalJanela - metadeJanela)) * 100 : freqRecentePerc;
-            const momentum = freqRecentePerc - freqAntigaPerc;
-            const faltaCiclo = !cicloSet.has(d);
-
-            let scoreFixa = (freqPerc * 0.45) + (momentum * 0.35) + (faltaCiclo ? 22 : 0) + (atrasoAtual === 1 && freqPerc >= 60 ? 15 : 0) - (seqAtual >= 5 ? 20 : 0);
-            let probFalha = (100 - freqPerc) * 0.45 + (seqAtual >= 4 ? seqAtual * 7 : 0) + (momentum < 0 ? Math.abs(momentum) * 0.3 : 0);
-            probFalha = Math.min(85, Math.max(12, probFalha));
-
-            stats.push({
-                dezena: d,
-                freqPerc,
-                atrasoAtual,
-                seqAtual,
-                momentum,
-                scoreFixa,
-                probFalha,
-                isMiolo: MIOLO_NUMS.includes(d),
-                isPar: d % 2 === 0
-            });
-        }
-
-        rankingAtual = [...stats].sort((a, b) => b.scoreFixa - a.scoreFixa);
-
-        const porFalhaDesc = [...stats].sort((a, b) => b.probFalha - a.probFalha);
-        const falhasAlta = porFalhaDesc.slice(0, qtdEscolher);
-        const falhasMedia = porFalhaDesc.slice(Math.min(qtdEscolher, 8), Math.min(qtdEscolher * 2, 18)).slice(0, qtdEscolher);
-        const falhasBaixa = [...stats].sort((a, b) => a.probFalha - b.probFalha).slice(0, qtdEscolher);
-
-        const quentes = [...stats].sort((a, b) => b.freqPerc - a.freqPerc).slice(0, qtdEscolher);
-        const frias = [...stats].sort((a, b) => a.freqPerc - b.freqPerc).slice(0, qtdEscolher);
-        const maisAtrasadas = [...stats].sort((a, b) => b.atrasoAtual - a.atrasoAtual || a.freqPerc - b.freqPerc).slice(0, qtdEscolher);
-
-        const tendAlta = [...stats].sort((a, b) => b.momentum - a.momentum || b.freqPerc - a.freqPerc).slice(0, qtdEscolher);
-        const tendQueda = [...stats].sort((a, b) => a.momentum - b.momentum || a.freqPerc - b.freqPerc).slice(0, qtdEscolher);
-        const boasFixar = rankingAtual.slice(0, qtdEscolher);
-
-        const mornas = [...stats].sort((a, b) => Math.abs(a.freqPerc - 58) - Math.abs(b.freqPerc - 58)).slice(0, qtdEscolher);
-        const miolo = stats.filter(s => s.isMiolo).sort((a, b) => b.freqPerc - a.freqPerc);
-
-        const paresFalha = porFalhaDesc.filter(s => s.isPar).slice(0, Math.ceil(qtdEscolher / 2));
-        const imparesFalha = porFalhaDesc.filter(s => !s.isPar).slice(0, Math.floor(qtdEscolher / 2));
-        const paresImparesFalhar = [...paresFalha, ...imparesFalha].sort((a, b) => b.probFalha - a.probFalha);
-
-        categoriasCalculadas = {
-            ausentes,
-            fixas: boasFixar.map(s => s.dezena),
-            tendAlta: tendAlta.map(s => s.dezena),
-            mornas: mornas.map(s => s.dezena),
-            frias: frias.map(s => s.dezena),
-            atrasadas: maisAtrasadas.map(s => s.dezena),
-            quentes: quentes.map(s => s.dezena)
-        };
-
-        atualizarDestaqueAusentes();
-
-        const media = (arr, prop) => arr.length ? (arr.reduce((acc, x) => acc + x[prop], 0) / arr.length).toFixed(1) : "0.0";
-
-        const quadros = [
-            { tema: "theme-falha-alta", icone: "🔥", titulo: "FALHAS<br>ALTA", sub: "", labelMetrica: "PROB. MÉDIA", valMetrica: `${media(falhasAlta, 'probFalha')}%`, lista: falhasAlta },
-            { tema: "theme-falha-media", icone: "⚠️", titulo: "FALHAS<br>MÉDIA", sub: "", labelMetrica: "PROB. MÉDIA", valMetrica: `${media(falhasMedia, 'probFalha')}%`, lista: falhasMedia },
-            { tema: "theme-falha-baixa", icone: "❄️", titulo: "FALHAS<br>BAIXA", sub: "", labelMetrica: "PROB. MÉDIA", valMetrica: `${media(falhasBaixa, 'probFalha')}%`, lista: falhasBaixa },
-
-            { tema: "theme-quentes", icone: "📊", titulo: "QUENTES", sub: "(MAIOR FREQUÊNCIA)", labelMetrica: "MÉDIA", valMetrica: `${media(quentes, 'freqPerc')}%`, lista: quentes },
-            { tema: "theme-frias", icone: "❄️", titulo: "FRIAS", sub: "(MENOR FREQUÊNCIA)", labelMetrica: "MÉDIA", valMetrica: `${media(frias, 'freqPerc')}%`, lista: frias },
-            { tema: "theme-atrasadas", icone: "⏳", titulo: "MAIS ATRASADAS", sub: "(CONCURSOS SEM SAIR)", labelMetrica: "MÉDIA", valMetrica: `${media(maisAtrasadas, 'atrasoAtual')}`, lista: maisAtrasadas },
-
-            { tema: "theme-tend-alta", icone: "↗️", titulo: "TENDÊNCIA DE<br>ALTA", sub: "", labelMetrica: "MÉDIA", valMetrica: `+${Math.abs(media(tendAlta, 'momentum'))}%`, lista: tendAlta },
-            { tema: "theme-tend-queda", icone: "↘️", titulo: "TENDÊNCIA DE<br>QUEDA", sub: "", labelMetrica: "MÉDIA", valMetrica: `${Math.abs(media(tendQueda, 'momentum'))}%`, lista: tendQueda },
-            { tema: "theme-fixar", icone: "✔️", titulo: "BOAS PARA FIXAR", sub: "", labelMetrica: "MÉDIA", valMetrica: `${media(boasFixar, 'freqPerc')}%`, lista: boasFixar },
-
-            { tema: "theme-mornas", icone: "💠", titulo: "MORNAS", sub: "", labelMetrica: "MÉDIA", valMetrica: `${media(mornas, 'freqPerc')}%`, lista: mornas },
-            { tema: "theme-miolo", icone: "✣", titulo: "MIOLO", sub: "", labelMetrica: "MÉDIA", valMetrica: `${((miolo.reduce((a, b) => a + b.freqPerc, 0) / 9) * 0.45).toFixed(1)}%`, lista: miolo },
-            { tema: "theme-pares-impares", icone: "🔘", titulo: "PARES E ÍMPARES", sub: "BOAS PRA FALHAR", labelMetrica: "MÉDIA", valMetrica: `${media(paresImparesFalhar, 'probFalha')}%`, lista: paresImparesFalhar }
-        ];
-
-        document.getElementById("grid12Quadros").innerHTML = quadros.map(q => `
-            <div class="stat-card ${q.tema}">
-                <div class="stat-header">
-                    <div class="stat-title-group">
-                        <span class="stat-icon">${q.icone}</span>
-                        <div>
-                            <div class="stat-title">${q.titulo}</div>
-                            ${q.sub ? `<span class="stat-sub">${q.sub}</span>` : ''}
-                        </div>
-                    </div>
-                    <div class="stat-metric">
-                        <span class="stat-metric-label">${q.labelMetrica}</span>
-                        <span class="stat-metric-val">${q.valMetrica}</span>
-                    </div>
-                </div>
-                <div class="stat-body">
-                    ${q.lista.map(item => `<div class="stat-ball" data-num="${item.dezena}" onclick="alternarTravaDezena(${item.dezena})">${String(item.dezena).padStart(2, '0')}</div>`).join("")}
-                </div>
-            </div>
-        `).join("");
-
-        atualizarVisualTravas();
-        gerarCartoesCombinados();
-    }
-
-    function atualizarDestaqueAusentes() {
-        const filtro = document.querySelector('input[name="filtroAusentes"]:checked').value;
-        const grupoDestaque = categoriasCalculadas[filtro] || [];
-        const ausentes = categoriasCalculadas.ausentes || [];
-
-        document.getElementById("gridAusentes").innerHTML = ausentes.map(d => {
-            const destacada = grupoDestaque.includes(d);
-            return `<div class="ball-sm ${destacada ? 'ball-highlight-green' : 'ball-outline'}" onclick="alternarTravaDezena(${d})">${String(d).padStart(2, '0')}</div>`;
-        }).join("");
-    }
-
-    function gerarCartoesCombinados() {
-        const qtdCartoes = parseInt(document.getElementById("selectQtdCartoes").value, 10) || 6;
-        const ultimoSorteio = baseConcursos[indiceSelecionado].dezenas;
-
-        const fixasManuais = [];
-        const falhasManuais = [];
-        for (let d = 1; d <= 25; d++) {
-            if (travasManuais[d] === 'fixa') fixasManuais.push(d);
-            if (travasManuais[d] === 'falha') falhasManuais.push(d);
-        }
-
-        // Pool elegível ordenado pelo motor de cruzamento rigoroso (removendo as excluídas)
-        const elegiveis = rankingAtual
-            .map(r => r.dezena)
-            .filter(d => !falhasManuais.includes(d) && !fixasManuais.includes(d));
-
-        // Limita o pool aos top candidatos para manter alta concentração
-        const poolVariavel = elegiveis.slice(0, Math.max(15 - fixasManuais.length + 4, 12));
-
-        const cartoes = [];
-        const assinaturas = new Set();
-        let tentativas = 0;
-
-        while (cartoes.length < qtdCartoes && tentativas < 2500) {
-            tentativas++;
-            const faltam = 15 - fixasManuais.length;
-            const embaralhado = [...poolVariavel].sort(() => Math.random() - 0.5);
-            const jogo = [...fixasManuais, ...embaralhado.slice(0, faltam)].sort((a, b) => a - b);
-
-            const chave = jogo.join("-");
-            if (assinaturas.has(chave)) continue;
-
-            const pares = jogo.filter(d => d % 2 === 0).length;
-            const moldura = jogo.filter(d => MOLDURA_NUMS.includes(d)).length;
-            const repetidas = jogo.filter(d => ultimoSorteio.includes(d)).length;
-            const soma = jogo.reduce((a, b) => a + b, 0);
-
-            const estruturaOk = (pares >= 6 && pares <= 9) && (moldura >= 8 && moldura <= 11) && (soma >= 175 && soma <= 220);
-
-            if (estruturaOk || tentativas > 1400) {
-                assinaturas.add(chave);
-                cartoes.push({ dezenas: jogo, pares, moldura, repetidas, soma });
-            }
-        }
-
-        cartoesAtuais = cartoes;
-
-        document.getElementById("gridCartoesGerados").innerHTML = cartoes.map((c, idx) => `
-            <div class="ticket-card">
-                <div class="ticket-head">
-                    <span>JOGO #${String(idx + 1).padStart(2, '0')}</span>
-                    <span>Soma: ${c.soma} | Pares: ${c.pares} | Mold: ${c.moldura} | Rep: ${c.repetidas}</span>
-                </div>
-                <div class="ticket-balls">
-                    ${c.dezenas.map(d => `<span class="t-ball ${fixasManuais.includes(d) ? 'is-fixed' : ''}">${String(d).padStart(2, '0')}</span>`).join("")}
-                </div>
-            </div>
-        `).join("");
-    }
-
-    function copiarJogosClipboard() {
-        if (cartoesAtuais.length === 0) return;
-        const concAtual = baseConcursos[indiceSelecionado].numero;
-        const texto = `🎯 PALPITES LOTOFÁCIL (Base Conc. ${concAtual})\n\n` +
-            cartoesAtuais.map((c, i) => `Jogo ${String(i + 1).padStart(2, '0')}: ${c.dezenas.map(d => String(d).padStart(2, '0')).join(' ')}`).join("\n");
-
-        navigator.clipboard.writeText(texto).then(() => {
-            alert("Jogos copiados para a área de transferência! Cole no WhatsApp ou na sua planilha.");
-        }).catch(() => {
-            alert("Não foi possível copiar automaticamente. Selecione os jogos na tela.");
-        });
-    }
-
-    inicializar();
+    const falDesc=[...st].sort((a,b)=>b.probFal-a.probFal);
+    const med=(a,k)=>(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1);
+
+    const fAlta=falDesc.slice(0,qtd);
+    const fMed=falDesc.slice(5,5+qtd);
+    const fBaixa=[...st].sort((a,b)=>a.probFal-b.probFal).slice(0,qtd);
+    const quentes=[...st].sort((a,b)=>b.freq-a.freq).slice(0,qtd);
+    const frias=[...st].sort((a,b)=>a.freq-b.freq).slice(0,qtd);
+    const atras=[...st].sort((a,b)=>b.atr-a.atr||a.freq-b.freq).slice(0,qtd);
+    const tAlta=[...st].sort((a,b)=>b.mom-a.mom).slice(0,qtd);
+    const tQueda=[...st].sort((a,b)=>a.mom-b.mom).slice(0,qtd);
+    const fixas=[...st].sort((a,b)=>b.scoreFix-a.scoreFix).slice(0,qtd);
+    const mornas=[...st].sort((a,b)=>Math.abs(a.freq-58)-Math.abs(b.freq-58)).slice(0,qtd);
+    const miolo=st.filter(x=>x.miolo).sort((a,b)=>b.freq-a.freq);
+    const parImp=[...falDesc.filter(x=>x.par).slice(0,Math.ceil(qtd/2)),...falDesc.filter(x=>!x.par).slice(0,Math.floor(qtd/2))];
+
+    catsCache={aus, fixas:fixas.map(x=>x.d), alta:tAlta.map(x=>x.d), quentes:quentes.map(x=>x.d), frias:frias.map(x=>x.d), atrasadas:atras.map(x=>x.d)};
+
+    quadrosCache=[
+      {t:"t1",tit:"FALHAS ALTA",val:med(fAlta,'probFal')+"%",list:fAlta},
+      {t:"t2",tit:"FALHAS MÉDIA",val:med(fMed,'probFal')+"%",list:fMed},
+      {t:"t3",tit:"FALHAS BAIXA",val:med(fBaixa,'probFal')+"%",list:fBaixa},
+      {t:"t4",tit:"QUENTES",val:med(quentes,'freq')+"%",list:quentes},
+      {t:"t5",tit:"FRIAS",val:med(frias,'freq')+"%",list:frias},
+      {t:"t6",tit:"MAIS ATRASADAS",val:med(atras,'atr'),list:atras},
+      {t:"t7",tit:"TENDÊNCIA ALTA",val:"+"+Math.abs(med(tAlta,'mom'))+"%",list:tAlta},
+      {t:"t8",tit:"TENDÊNCIA QUEDA",val:Math.abs(med(tQueda,'mom'))+"%",list:tQueda},
+      {t:"t9",tit:"BOAS P/ FIXAR",val:med(fixas,'freq')+"%",list:fixas},
+      {t:"t10",tit:"MORNAS",val:med(mornas,'freq')+"%",list:mornas},
+      {t:"t11",tit:"MIOLO",val:med(miolo,'freq')+"%",list:miolo},
+      {t:"t12",tit:"PAR/ÍMPAR FALHA",val:med(parImp,'probFal')+"%",list:parImp}
+    ];
+  } else {
+    catsCache.aus=aus;
+  }
+
+  renderAus();
+  renderQuadros(modoConferencia, atual.dez);
+}
+
+function renderAus(){
+  const sel=document.querySelector('input[name="rad"]:checked').value;
+  const grp=catsCache[sel]||[];
+  document.getElementById("boxAus").innerHTML=(catsCache.aus||[]).map(d=>
+    `<div class="b-sm ${grp.includes(d)?'b-act':'b-out'}">${String(d).padStart(2,'0')}</div>`
+  ).join("");
+}
+
+function renderQuadros(conferir, sorteioAtual){
+  document.getElementById("grid12").innerHTML=quadrosCache.map(q=>`
+    <div class="card ${q.t}">
+      <div class="c-head"><span>${q.tit}</span><span>${q.val}</span></div>
+      <div class="c-body">
+        ${q.list.map(x=>{
+          const falhou = conferir && !sorteioAtual.includes(x.d);
+          return `<div class="ball ${falhou?'failed':''}">${String(x.d).padStart(2,'0')}</div>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+init();
 </script>
-
 </body>
 </html>
