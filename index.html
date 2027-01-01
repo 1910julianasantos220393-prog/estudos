@@ -22,20 +22,33 @@ export default function App() {
   const [tested, setTested] = useState<Tested | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Jogos");
   const [syncing, setSyncing] = useState(false);
+
   const { running, error, run, cancel } = useWorker();
   const resultsRef = useRef<HTMLDivElement>(null);
   const histRef = useRef(hist);
   histRef.current = hist;
 
+  // Trava síncrona para evitar múltiplas chamadas simultâneas de sync
+  const syncingRef = useRef(false);
+
   const set = useCallback((p: Partial<Settings>) => setCfg((c) => ({ ...c, ...p })), []);
+
   useEffect(() => store("lf10_cfg", cfg), [cfg]);
-  useEffect(() => store("lf10_hist", hist), [hist]);
+
+  // Debounce de 400ms para evitar travamentos no localStorage ao digitar textos longos
+  useEffect(() => {
+    const id = setTimeout(() => store("lf10_hist", hist), 400);
+    return () => clearTimeout(id);
+  }, [hist]);
 
   const { draws, invalid } = useMemo(() => parseHistory(hist.text), [hist.text]);
   const analysis = useMemo(() => analyze(draws, cfg.base), [draws, cfg.base]);
 
   const sync = useCallback(async () => {
+    if (syncingRef.current) return;
+    syncingRef.current = true;
     setSyncing(true);
+
     const before = histRef.current.text;
     try {
       const fresh = await fetchHistory();
@@ -46,15 +59,21 @@ export default function App() {
         ...h,
         info: h.text.trim() ? "Sem conexão: usando a base salva." : "Sem acesso aos resultados: cole os concursos abaixo.",
       }));
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
     }
-    setSyncing(false);
   }, []);
 
   useEffect(() => {
     if (!histRef.current.manual) sync();
   }, [sync]);
 
-  const showResults = () => setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+  const showResults = useCallback(() => {
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth" });
+    });
+  }, []);
 
   const generate = () => {
     setTab("Jogos");
@@ -67,7 +86,7 @@ export default function App() {
   };
 
   const test = (rounds: number) => {
-    const label = STRATEGIES.find((s) => s.id === cfg.strategy)!.name;
+    const label = STRATEGIES.find((s) => s.id === cfg.strategy)?.name ?? "Estratégia";
     run<BacktestResult>({ type: "backtest", cfg, history: draws, rounds }, (r) =>
       setTested({ ...r, cost: cfg.cost, prize: cfg.prize, label: `${label}, ${cfg.k} dezenas` }),
     );
@@ -88,10 +107,16 @@ export default function App() {
         <Config cfg={cfg} set={set} hist={hist} setHist={setHist} valid={draws.length} invalid={invalid} syncing={syncing} onSync={sync} />
 
         <div ref={resultsRef} className="min-w-0 scroll-mt-3 space-y-3">
-          <nav className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-panel p-1">
+          <nav role="tablist" aria-label="Seções de resultados" className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-panel p-1">
             {TABS.map((t) => (
-              <button key={t} type="button" onClick={() => setTab(t)} aria-current={tab === t}
-                className={cn("rounded-xl py-2 text-sm font-bold", tab === t ? "bg-violet-600 text-white" : "text-slate-400 hover:text-white")}>
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={cn("rounded-xl py-2 text-sm font-bold", tab === t ? "bg-violet-600 text-white" : "text-slate-400 hover:text-white")}
+              >
                 {t}
               </button>
             ))}
@@ -100,8 +125,16 @@ export default function App() {
           {error && <p role="alert" className="rounded-xl border border-rose-500 bg-rose-950 p-3 text-sm">{error}</p>}
 
           {tab === "Jogos" && (
-            <Games key={result?.createdAt ?? 0} result={result} cost={result?.cost ?? cfg.cost} prize={result?.prize ?? cfg.prize}
-              onClear={() => { setResult(null); store("lf10_games", null); }} />
+            <Games
+              key={result?.createdAt ?? 0}
+              result={result}
+              cost={result?.cost ?? cfg.cost}
+              prize={result?.prize ?? cfg.prize}
+              onClear={() => {
+                setResult(null);
+                store("lf10_games", null);
+              }}
+            />
           )}
           {tab === "Análise" && <AnalysisView a={analysis} />}
           {tab === "Teste cego" && <Backtest data={tested} cfg={cfg} available={draws.length} busy={!!running} onRun={test} />}
@@ -118,7 +151,10 @@ export default function App() {
           {running ? (
             <div className="flex items-center gap-2">
               <div className="flex-1" role="progressbar" aria-valuenow={running.pct} aria-valuemin={0} aria-valuemax={100}>
-                <div className="mb-1 flex justify-between text-xs text-slate-300"><span>{running.label}</span><span>{running.pct}%</span></div>
+                <div className="mb-1 flex justify-between text-xs text-slate-300">
+                  <span>{running.label}</span>
+                  <span>{running.pct}%</span>
+                </div>
                 <div className="h-3 overflow-hidden rounded-full bg-panel">
                   <div className="h-full bg-gold transition-all" style={{ width: `${running.pct}%` }} />
                 </div>
