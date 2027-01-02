@@ -413,6 +413,7 @@ function resultadoHTML(){
   '<div class="stat">Histórico passa<b>'+(r.passamHistorico==null?"—":r.passamHistorico.toFixed(1).replace(".",",")+"%")+"</b></div>"+
   "</div>";
  for(const a of r.aviso)h+='<div class="alerta" style="margin-top:8px">'+escHtml(a)+"</div>";
+  h+='<button class="btn btn-amb w100" style="margin-top:8px" data-acao="copiar">Copiar jogos</button>';
  if(r.filtros.length){
   h+="<details><summary>Filtros aplicados</summary><div class=\"filtros\">"+
    r.filtros.map(f=>"<div><span>"+escHtml(f.nome)+"</span><b>"+f.min+" a "+f.max+"</b></div>").join("")+
@@ -485,6 +486,22 @@ function infoHTML(){
  h+='<div class="aviso-final">Nenhum filtro, estratégia ou fechamento muda a probabilidade de cada combinação. '+
   'O que o gerador faz é evitar desperdício: sem repetir cartão e espalhando a cobertura. Jogue só o que pode perder.</div></section>';
  return h;
+}
+ async function copiarJogos(){
+ if(!S.resultado)return;
+ const linhas=[];
+ for(const bloco of S.resultado.blocos)
+  for(const j of bloco.jogos)
+   linhas.push(j.d.map(fmt).join(" "));
+ const texto=linhas.join("\n");
+ try{
+  await navigator.clipboard.writeText(texto);
+ }catch(e){
+  const ta=document.createElement("textarea");
+  ta.value=texto;document.body.appendChild(ta);
+  ta.select();document.execCommand("copy");ta.remove();
+ }
+ alert(linhas.length+" jogo(s) copiado(s)!");
 }
 function render(){
  const conteudo=S.aba==="gerar"?gerarHTML():
@@ -563,6 +580,7 @@ document.addEventListener("click",e=>{
  else if(acao==="gerar")gerar();
  else if(acao==="cancelar"){S.cancelar=true;S.gerando=false;render()}
  else if(acao==="conferir")conferir();
+  else if(acao==="copiar")copiarJogos();
 });
 document.addEventListener("change",e=>{
  if(["cfgK","cfgQtd","cfgBase","cfgRigor","cfgEst","cfgCobertura"].includes(e.target.id)){
