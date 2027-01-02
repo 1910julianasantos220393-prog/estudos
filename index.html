@@ -243,8 +243,9 @@ function* gerarLex(pool,escolher){
   const limBusca=Math.min(restantes.length,selecionados.length>400?80:selecionados.length>150?160:350);
   for(let i=0;i<limBusca;i++){
    const cand=restantes[i];
+   if(minDiff[i]<4)continue;
    let eq=0;for(const n of cand.d)eq+=1/(1+usoGlobal[n]);
-   const score=minDiff[i]*12+eq*3-cand.falhas*1000;
+   const score=+minDiff[i]*40+eq*3-cand.falhas*1000;
    if(score>melhorScore){melhorScore=score;melhorIdx=i}
   }
   const esc=restantes[melhorIdx];
