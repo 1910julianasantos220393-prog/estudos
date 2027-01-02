@@ -85,7 +85,7 @@ function maskToDezenas(mask){const o=[];for(let n=1;n<=25;n++)if(mask&(1<<(n-1))
 function somaMask(mask){let s=0;for(let n=1;n<=25;n++)if(mask&(1<<(n-1)))s+=n;return s}
 function maxSeq(mask){let mx=0,at=0;for(let i=0;i<25;i++){if(mask&(1<<i)){at++;if(at>mx)mx=at}else at=0}return mx}
 function comb(n,k){if(k<0||k>n)return 0;if(k===0||k===n)return 1;if(k>n/2)k=n-k;let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r)}
-function probHits(K,hits){if(K<15||K>25||hits<0||hits>15||hits>K)return 0;const d=comb(25,K);return d>0?comb(15,hits)*comb(10,K-hits)/d:0}
+function probHits(K,hits){return comb(K,hits)*comb(25-K,15-hits)/comb(25,15)}
 const FMT_I=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0});
 const FMT_M=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const inteiro=v=>Number.isFinite(v)?FMT_I.format(Math.round(v)):"0";
