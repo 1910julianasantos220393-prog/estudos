@@ -388,7 +388,7 @@ function gerarHTML(){
   "</select></div></div>"+
   '<label class="txt" style="display:block;margin-top:10px"><input type="checkbox" id="cfgCobertura"'+(c.cobertura?" checked":"")+'> <b>Otimização de cobertura</b> (espalha os cartões)</label>'+
   '<div class="stats" style="margin-top:10px">'+
-  '<div class="stat">Chance de 15 no lote<b>'+chance.toFixed(2).replace(".",",")+"%</b></div>"+
+  '<div class="stat">Chance de 15 no lote<b>'+(chance*100).toFixed(2).replace(".",",")+"%</b></div>"+
   '<div class="stat">Retorno médio por R$ 1<b>'+moeda(retorno)+"</b></div>"+
   '<div class="stat">Custo do lote<b>'+moeda(c.qtd*comb(c.K,15)*3.5)+'</b></div>'+
   "</div></section>"+
