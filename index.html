@@ -245,7 +245,6 @@ function* gerarLex(pool,escolher){
    const cand=restantes[i];
    if(minDiff[i]<4)continue;
    let eq=0;for(const n of cand.d)eq+=1/(1+usoGlobal[n]);
-   const score=+minDiff[i]*40+eq*3-cand.falhas*1000;
    const score=window.__espelho?minDiff[i]*40+eq*6000-cand.falhas*0.5:minDiff[i]*40+eq*3-cand.falhas*0.5;
   }
   const esc=restantes[melhorIdx];
