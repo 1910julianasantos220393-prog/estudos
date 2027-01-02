@@ -246,7 +246,7 @@ function* gerarLex(pool,escolher){
    if(minDiff[i]<4)continue;
    let eq=0;for(const n of cand.d)eq+=1/(1+usoGlobal[n]);
    const score=+minDiff[i]*40+eq*3-cand.falhas*1000;
-   if(score>melhorScore){melhorScore=score;melhorIdx=i}
+   const score=window.__espelho?minDiff[i]*40+eq*6000-cand.falhas*0.5:minDiff[i]*40+eq*3-cand.falhas*0.5;
   }
   const esc=restantes[melhorIdx];
   selecionados.push(esc);for(const n of esc.d)usoGlobal[n]++;
@@ -268,7 +268,7 @@ function executarMotor(hist,cfg){
  const disponiveis=TODOS.filter(n=>!fixasSet.has(n)&&!cortadasSet.has(n));
  const analise=analisar(hist,base);
  const regras=construirFiltros(K,cfg.rigor,analise.ultimo);
- const pesosBase=calcularPesos(cfg.est,hist,analise,base,cortadasSet);
+ const pesosBase=calcularPesos(cfg.est,hist,analise,base,cortadasSet);window.__espelho=cfg.est==="esp";
  const universoTotal=comb(disponiveis.length,K-fixas.length);
  const usoGlobal=new Array(26).fill(0),vistosGlobal=new Set();
  const aviso=[],blocos=[];let totalAvaliados=0,totalAprovados=0;
@@ -300,9 +300,9 @@ function executarMotor(hist,cfg){
 }
   const COTACOES={15:500000,16:20000,17:4000,18:1850,19:555,20:161,21:51,22:15,23:5};
 const ESTRATEGIAS=[
- ["conc","Melhores Combinadas"],["mat","Matadora (Ciclo)"],["zonas","40/40/40"],
- ["equ","Equilibrado"],["que","Dezenas Quentes"],["fri","Dezenas Frias"],
- ["irr","Dezenas Irregulares"],["ale","Aleatório Filtrado"],["seq","Sequencial Ordenado"]
+["conc","Melhores Combinadas"],["esp","Espelho 21"],["mat","Matemática 40/40/40"],
+["zonas","Zonas"],["equ","Equilibrado"],["que","Dezenas Quentes/Frias"],
+["irr","Dezenas Irregulares"],["ale","Aleatório Ilimitado"],["seq","Sequencial Ordenado"]
 ];
 const S={
  aba:"gerar",hist:[],concursos:[],carregando:true,erro:"",
